@@ -290,6 +290,12 @@ fun MainShell(
                                                 settings = settings,
                                                 onOpenDouyinLogin = { overlay = OverlayRoute.DouyinLogin }
                                             )
+                                            RootTab.MINE -> SettingsScreen(
+                                                repo = repo,
+                                                settingsStore = settingsStore,
+                                                settings = settings,
+                                                onOpenDouyinLogin = { overlay = OverlayRoute.DouyinLogin }
+                                            )
                                         }
                                     }
 

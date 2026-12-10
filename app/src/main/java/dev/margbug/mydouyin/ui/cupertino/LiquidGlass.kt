@@ -647,7 +647,8 @@ fun PreviewCenterPlayBar(
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onSelect(i)
                             } else onReselect?.invoke(i)
-                        }
+                        },
+                        rowScope = this
                     )
                 }
 
@@ -685,7 +686,8 @@ fun PreviewCenterPlayBar(
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onSelect(realIdx)
                             } else onReselect?.invoke(realIdx)
-                        }
+                        },
+                        rowScope = this
                     )
                 }
             }
@@ -697,7 +699,8 @@ fun PreviewCenterPlayBar(
 private fun PreviewTabCell(
     tab: CupertinoTabItem,
     selected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    rowScope: RowScope
 ) {
     val c = LocalCupertinoColors.current
     val scale by animateFloatAsState(
@@ -709,7 +712,7 @@ private fun PreviewTabCell(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
-        modifier = Modifier
+        modifier = rowScope
             .weight(1f)
             .fillMaxHeight()
             .clickable(

@@ -1229,7 +1229,7 @@ private fun DouyinVideoPage(
                             }
                     ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Share,
+                            imageVector = Icons.Filled.Share,
                             contentDescription = "分享",
                             tint = Color.White,
                             modifier = Modifier.size(20.dp)
