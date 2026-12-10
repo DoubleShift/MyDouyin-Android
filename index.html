@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyDouyin - UI 重设计预览</title>
+<style>
+  :root {
+    --bg: #0A0A0A;
+    --surface: #161618;
+    --surface-hover: #1E1E21;
+    --card: #1A1A1E;
+    --text: #F5F5F7;
+    --text-secondary: #8E8E93;
+    --text-tertiary: #5A5A5E;
+    --accent: #FF2D55;
+    --accent-dim: rgba(255, 45, 85, 0.15);
+    --separator: rgba(255,255,255,0.06);
+    --radius: 14px;
+    --radius-sm: 10px;
+    --radius-xs: 8px;
+    --tab-height: 56px;
+    --header-height: 52px;
+    --font: -apple-system, 'SF Pro Display', 'Inter', 'Segoe UI', system-ui, sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font);
+    background: #000;
+    color: var(--text);
+    display: flex;
+ justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 20px;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  /* ── 手机外壳 ── */
+  .phone-frame {
+    width: 390px;
+    height: 844px;
+    background: var(--bg);
+    border-radius: 40px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 0 0 3px #222, 0 20px 60px rgba(0,0,0,0.8);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  /* ── 状态栏 ── */
+  .status-bar {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    font-size: 14px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .status-bar .time { letter-spacing: 0.5px; }
+  .status-bar .icons { display: flex; gap: 5px; align-items: center; }
+  .status-bar .icons span { font-size: 12px; opacity: 0.7; }
+
+  /* ── 顶部栏 ── */
+  .top-bar {
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .platform-pills {
+    display: flex;
+    gap: 6px;
+    flex: 1;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .platform-pills::-webkit-scrollbar { display: none; }
+
+  .pill {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+  }
+  .pill.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .pill:not(.active):hover {
+    background: var(--surface);
+    color: var(--text);
+  }
+  .pill .dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  .search-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .search-btn:hover { background: var(--surface-hover); }
+  .search-btn svg { width: 18px; height: 18px; }
+
+  /* ── 内容区 ── */
+  .content-area {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 0 12px 12px;
+  }
+  .content-area::-webkit-scrollbar { display: none; }
+
+  /* ── 视频网格 ── */
+  .video-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .video-card {
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    background: var(--card);
+  }
+  .video-card:hover {
+    transform: scale(1.02);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .video-card:active { transform: scale(0.98); }
+
+  .video-thumb {
+    width: 100%;
+    aspect-ratio: 3/4;
+    object-fit: cover;
+    display: block;
+  }
+  .thumb-placeholder {
+    width: 100%;
+    aspect-ratio: 3/4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    position: relative;
+  }
+
+  .video-overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 40px 10px 10px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.85));
+  }
+  .video-title {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 4px;
+  }
+  .video-meta {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .video-meta .author { color: var(--text-secondary); }
+
+  .play-badge {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(8px);
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    color: rgba(255,255,255,0.9);
+  }
+
+  .type-badge {
+    position: absolute;
+    top: 8px; left: 8px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .type-badge.douyin { background: rgba(255,45,85,0.85); }
+  .type-badge.hongguo { background: rgba(255,94,58,0.85); }
+  .type-badge.bili { background: rgba(0,168,232,0.85); }
+
+  /* ── 分类标签 ── */
+  .category-row {
+    display: flex;
+    gap: 8px;
+    padding: 12px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .category-row::-webkit-scrollbar { display: none; }
+  .cat-chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    border: none;
+    background: var(--surface);
+    color: var(--text-secondary);
+    transition: all 0.2s;
+  }
+  .cat-chip.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .cat-chip:hover:not(.active) { background: var(--surface-hover); color: var(--text); }
+
+  /* ── 底部 Tab ── */
+  .bottom-tab {
+    height: var(--tab-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    background: var(--surface);
+    border-top: 1px solid var(--separator);
+    flex-shrink: 0;
+    padding-bottom: 8px;
+  }
+  .tab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    padding: 4px 12px;
+    border-radius: 12px;
+    transition: all 0.2s;
+    border: none;
+    background: transparent;
+    color: var(--text-tertiary);
+    min-width: 56px;
+  }
+  .tab-item.active { color: var(--accent); }
+  .tab-item:not(.active):hover { color: var(--text-secondary); }
+  .tab-item svg { width: 22px; height: 22px; }
+  .tab-item span { font-size: 10px; font-weight: 600; }
+
+  .tab-item.center-tab {
+    position: relative;
+    top: -6px;
+  }
+  .center-btn {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(255,45,85,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .center-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 20px rgba(255,45,85,0.5);
+  }
+  .center-btn svg { width: 20px; height: 20px; color: #fff; }
+
+  /* ── 搜索页 ── */
+  .search-page {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+  }
+  .search-page.visible { display: flex; }
+  .feed-page.hidden { display: none; }
+
+  .search-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px 12px;
+  }
+  .search-input-wrap {
+    flex: 1;
+    height: 40px;
+    background: var(--surface);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 8px;
+  }
+  .search-input-wrap svg { width: 16px; height: 16px; color: var(--text-tertiary); flex-shrink: 0; }
+  .search-input {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 15px;
+    font-family: var(--font);
+  }
+  .search-input::placeholder { color: var(--text-tertiary); }
+  .search-cancel {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font);
+    white-space: nowrap;
+  }
+
+  .search-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 16px 16px;
+    scrollbar-width: none;
+  }
+  .search-body::-webkit-scrollbar { display: none; }
+
+  .search-section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    padding: 16px 0 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .trending-list { display: flex; flex-direction: column; gap: 2px; }
+  .trending-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 4px;
+    cursor: pointer;
+    border-radius: var(--radius-xs);
+    transition: background 0.15s;
+  }
+  .trending-item:hover { background: var(--surface); }
+  .trending-rank {
+    width: 24px;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    color: var(--text-tertiary);
+  }
+  .trending-rank.top { color: var(--accent); }
+  .trending-text { flex: 1; font-size: 15px; }
+  .trending-hot {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    background: var(--surface);
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  .history-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 4px;
+    cursor: pointer;
+    border-radius: var(--radius-xs);
+    transition: background 0.15s;
+  }
+  .history-item:hover { background: var(--surface); }
+  .history-item svg { width: 16px; height: 16px; color: var(--text-tertiary); }
+  .history-item span { flex: 1; font-size: 15px; color: var(--text-secondary); }
+  .history-item .del { color: var(--text-tertiary); font-size: 18px; cursor: pointer; }
+
+  /* ── 设置页 ── */
+  .settings-page {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+  }
+  .settings-page.visible { display: flex; }
+
+  .settings-header {
+    padding: 8px 16px 16px;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .settings-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 16px 16px;
+    scrollbar-width: none;
+  }
+  .settings-body::-webkit-scrollbar { display: none; }
+
+  .settings-group {
+    margin-bottom: 24px;
+  }
+  .settings-group-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 0 4px 8px;
+  }
+  .settings-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .settings-row {
+    display: flex;
+    align-items: center;
+    padding: 14px 16px;
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .settings-row:hover { background: var(--surface-hover); }
+  .settings-row + .settings-row { border-top: 1px solid var(--separator); }
+  .settings-row .icon-circle {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .settings-row .label { flex: 1; font-size: 15px; }
+  .settings-row .value { font-size: 14px; color: var(--text-tertiary); }
+  .settings-row .arrow { color: var(--text-tertiary); font-size: 14px; }
+
+  .toggle {
+    width: 44px; height: 26px;
+    border-radius: 13px;
+    background: #3A3A3C;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle .knob {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    position: absolute;
+    top: 2px; left: 2px;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+  .toggle.on .knob { transform: translateX(18px); }
+
+  /* ── 历史页 ── */
+  .history-page {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+  }
+  .history-page.visible { display: flex; }
+
+  .history-header {
+    padding: 8px 16px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .history-header h2 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+  .clear-btn {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font);
+  }
+
+  .history-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 16px 16px;
+    scrollbar-width: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .history-list::-webkit-scrollbar { display: none; }
+
+  .history-card {
+    display: flex;
+    gap: 12px;
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .history-card:hover { background: var(--surface-hover); }
+  .history-thumb {
+    width: 80px;
+    aspect-ratio: 3/4;
+    border-radius: var(--radius-xs);
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+  }
+  .history-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+  }
+  .history-info .title {
+    font-size: 14px;
+    font-weight: 500;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .history-info .meta {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    display: flex;
+    gap: 8px;
+  }
+
+  /* ── 播放浮层 ── */
+  .player-overlay {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+  }
+  .player-overlay.visible { display: flex; }
+
+  .player-video-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  }
+  .player-video-area .big-play {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .player-video-area .big-play:hover {
+    background: rgba(255,255,255,0.25);
+    transform: scale(1.1);
+  }
+  .player-video-area .big-play svg { width: 28px; height: 28px; color: #fff; margin-left: 3px; }
+
+  .player-top {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    padding: 52px 16px 16px;
+    background: linear-gradient(rgba(0,0,0,0.6), transparent);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .player-back {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(8px);
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+  .player-title-top {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .player-side {
+    position: absolute;
+    right: 12px;
+    bottom: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .side-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .side-action:hover { transform: scale(1.1); }
+  .side-action .icon {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+  .side-action .count { font-size: 11px; font-weight: 600; }
+
+  .player-bottom {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 60px 16px 20px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.8));
+  }
+  .player-author {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .player-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    background: var(--surface);
+  }
+  .player-author-name { font-size: 14px; font-weight: 600; }
+  .player-follow-btn {
+    padding: 4px 14px;
+    border-radius: 16px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font);
+  }
+  .player-desc {
+    font-size: 13px;
+    line-height: 1.4;
+    color: rgba(255,255,255,0.8);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .player-progress {
+    height: 3px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 2px;
+    margin-top: 12px;
+    position: relative;
+    cursor: pointer;
+  }
+  .player-progress .fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    width: 35%;
+    position: relative;
+  }
+  .player-progress .fill::after {
+    content: '';
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    position: absolute;
+    right: -6px; top: -4.5px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  }
+
+  /* ── 页面切换动画 ── */
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .page-enter { animation: fadeSlideIn 0.2s ease-out; }
+
+  /* ── 说明面板 ── */
+  .design-note {
+    max-width: 340px;
+    color: #999;
+    font-size: 14px;
+    line-height: 1.7;
+    padding: 20px;
+  }
+  .design-note h3 {
+    color: #fff;
+    font-size: 18px;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+  .design-note .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 2px 4px 2px 0;
+  }
+  .design-note ul { padding-left: 18px; margin: 8px 0; }
+  .design-note li { margin: 4px 0; }
+  .design-note .color-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0;
+  }
+  .design-note .color-swatch {
+    width: 16px; height: 16px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════ 手机 1：首页 Feed ═══════ -->
+<div class="phone-frame" id="phone1">
+  <div class="status-bar">
+    <span class="time">23:41</span>
+    <div class="icons"><span>LTE</span><span>⚡</span><span>🔋</span></div>
+  </div>
+
+  <div class="top-bar">
+    <div class="platform-pills">
+      <button class="pill active" data-platform="douyin" onclick="switchPlatform(this)">
+        <span class="dot" style="background:#FF2D55"></span>抖音
+      </button>
+      <button class="pill" data-platform="hongguo" onclick="switchPlatform(this)">
+        <span class="dot" style="background:#FF5E3A"></span>红果
+      </button>
+      <button class="pill" data-platform="bili" onclick="switchPlatform(this)">
+        <span class="dot" style="background:#00A8E8"></span>B站
+      </button>
+    </div>
+    <button class="search-btn" onclick="showSearch()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+    </button>
+  </div>
+
+  <!-- Feed 页 -->
+  <div class="content-area feed-page" id="feedPage">
+    <div class="category-row">
+      <button class="cat-chip active">推荐</button>
+      <button class="cat-chip">热门</button>
+      <button class="cat-chip">关注</button>
+      <button class="cat-chip">直播</button>
+      <button class="cat-chip">摄影</button>
+      <button class="cat-chip">美食</button>
+    </div>
+
+    <div class="video-grid" id="videoGrid">
+      <!-- 由 JS 填充 -->
+    </div>
+  </div>
+
+  <!-- 搜索页 -->
+  <div class="search-page" id="searchPage">
+    <div class="search-header">
+      <div class="search-input-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input class="search-input" type="text" placeholder="搜索视频、用户、话题…" autofocus>
+      </div>
+      <button class="search-cancel" onclick="hideSearch()">取消</button>
+    </div>
+    <div class="search-body">
+      <div class="search-section-title"> 🔥 热搜榜</div>
+      <div class="trending-list">
+        <div class="trending-item"><span class="trending-rank top">1</span><span class="trending-text">哈尔滨冰雪大世界开园</span><span class="trending-hot">528万</span></div>
+        <div class="trending-item"><span class="trending-rank top">2</span><span class="trending-text">跨年晚会阵容公布</span><span class="trending-hot">412万</span></div>
+        <div class="trending-item"><span class="trending-rank top">3</span><span class="trending-text">冬季暖宝宝测评</span><span class="trending-hot">387万</span></div>
+        <div class="trending-item"><span class="trending-rank">4</span><span class="trending-text">AI 短视频生成工具</span><span class="trending-hot">256万</span></div>
+        <div class="trending-item"><span class="trending-rank">5</span><span class="trending-text">春节档电影预售</span><span class="trending-hot">198万</span></div>
+        <div class="trending-item"><span class="trending-rank">6</span><span class="trending-text"> домашние животные 合集</span><span class="trending-hot">167万</span></div>
+        <div class="trending-item"><span class="trending-rank">7</span><span class="trending-text">冬日热饮自制教程</span><span class="trending-hot">134万</span></div>
+        <div class="trending-item"><span class="trending-rank">8</span><span class="trending-text">城市夜景延时摄影</span><span class="trending-hot">98万</span></div>
+      </div>
+      <div class="search-section-title"> 🕐 搜索历史</div>
+      <div class="trending-list">
+        <div class="history-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>短视频运营技巧</span><span class="del">×</span></div>
+        <div class="history-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>B站番剧推荐 2026</span><span class="del">×</span></div>
+        <div class="history-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>红果短剧 霸总</span><span class="del">×</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部 Tab -->
+  <div class="bottom-tab">
+    <button class="tab-item active" onclick="switchTab(this, 'feed')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h4v11H3zm6-9h4v20H9zm6 5h4v15h-4z"/></svg>
+      <span>首页</span>
+    </button>
+    <button class="tab-item" onclick="switchTab(this, 'history')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      <span>历史</span>
+    </button>
+    <button class="tab-item center-tab" onclick="showPlayer()">
+      <div class="center-btn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+    </button>
+    <button class="tab-item" onclick="switchTab(this, 'settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>设置</span>
+    </button>
+    <button class="tab-item" onclick="switchTab(this, 'profile')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>我的</span>
+    </button>
+  </div>
+
+  <!-- 播放浮层 -->
+  <div class="player-overlay" id="playerOverlay">
+    <div class="player-video-area">
+      <div class="big-play" onclick="this.style.display='none'">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+      <div class="player-top">
+        <button class="player-back" onclick="hidePlayer()">←</button>
+        <span class="player-title-top">城市夜景延时摄影｜4K 60帧</span>
+      </div>
+      <div class="player-side">
+        <div class="side-action"><div class="icon">❤️</div><span class="count">12.4万</span></div>
+        <div class="side-action"><div class="icon">💬</div><span class="count">3,847</span></div>
+        <div class="side-action"><div class="icon">⭐</div><span class="count">8,291</span></div>
+        <div class="side-action"><div class="icon">↗</div><span class="count">分享</span></div>
+      </div>
+      <div class="player-bottom">
+        <div class="player-author">
+          <div class="player-avatar">🎬</div>
+          <span class="player-author-name">光影日记</span>
+          <button class="player-follow-btn">+ 关注</button>
+        </div>
+        <div class="player-desc">深圳湾大桥的日落到夜晚，延时摄影记录城市灯光亮起的瞬间。拍摄设备：Sony A7IV + 16-35mm f2.8</div>
+        <div class="player-progress"><div class="fill"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ 手机 2：历史页 ═══════ -->
+<div class="phone-frame" id="phone2">
+  <div class="status-bar">
+    <span class="time">23:41</span>
+    <div class="icons"><span>LTE</span><span>⚡</span><span>🔋</span></div>
+  </div>
+
+  <div class="history-header">
+    <h2>观看历史</h2>
+    <button class="clear-btn">清空全部</button>
+  </div>
+
+  <div class="history-list">
+    <div class="history-card">
+      <div class="history-thumb" style="background:linear-gradient(135deg,#1a1a2e,#16213e)">🌃</div>
+      <div class="history-info">
+        <div class="title">城市夜景延时摄影｜4K 60帧 深圳湾大桥</div>
+        <div class="meta"><span>光影日记</span><span>·</span><span>2 小时前</span></div>
+      </div>
+    </div>
+    <div class="history-card">
+      <div class="history-thumb" style="background:linear-gradient(135deg,#2d1b69,#11998e)">🎭</div>
+      <div class="history-info">
+        <div class="title">霸总短剧第 12 集：逆袭时刻</div>
+        <div class="meta"><span>红果短剧</span><span>·</span><span>昨天</span></div>
+      </div>
+    </div>
+    <div class="history-card">
+      <div class="history-thumb" style="background:linear-gradient(135deg,#0f3460,#e94560)">🍜</div>
+      <div class="history-info">
+        <div class="title">冬日热饮自制｜3 种暖身配方</div>
+        <div class="meta"><span>美食探险家</span><span>·</span><span>昨天</span></div>
+      </div>
+    </div>
+    <div class="history-card">
+      <div class="history-thumb" style="background:linear-gradient(135deg,#1a1a2e,#4a0e0e)">🐱</div>
+      <div class="history-info">
+        <div class="title">猫咪第一次看到雪的反应 太可爱了</div>
+        <div class="meta"><span>萌宠日常</span><span>·</span><span>3 天前</span></div>
+      </div>
+    </div>
+    <div class="history-card">
+      <div class="history-thumb" style="background:linear-gradient(135deg,#0f3460,#533483)">🎮</div>
+      <div class="history-info">
+        <div class="title">2026 年度最佳独立游戏盘点 TOP10</div>
+        <div class="meta"><span>游戏实况君</span><span>·</span><span>3 天前</span></div>
+      </div>
+    </div>
+    <div class="history-card">
+      <div class="history-thumb" style="background:linear-gradient(135deg,#16213e,#e94560)">💃</div>
+      <div class="history-info">
+        <div class="title">跨年晚会彩排花絮 提前看阵容</div>
+        <div class="meta"><span>娱乐快讯</span><span>·</span><span>4 天前</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-tab">
+    <button class="tab-item" onclick="switchTab2(this, 'feed')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h4v11H3zm6-9h4v20H9zm6 5h4v15h-4z"/></svg>
+      <span>首页</span>
+    </button>
+    <button class="tab-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      <span>历史</span>
+    </button>
+    <button class="tab-item center-tab">
+      <div class="center-btn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+    </button>
+    <button class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12.5 3a1.5 1.5 0 0 1 1.5 1.5v.1a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33"/></svg>
+      <span>设置</span>
+    </button>
+    <button class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>我的</span>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════ 手机 3：设置页 ═══════ -->
+<div class="phone-frame" id="phone3">
+  <div class="status-bar">
+    <span class="time">23:41</span>
+    <div class="icons"><span>LTE</span><span>⚡</span><span>🔋</span></div>
+  </div>
+
+  <div class="settings-header">设置</div>
+
+  <div class="settings-body">
+    <div class="settings-group">
+      <div class="settings-group-title">账号</div>
+      <div class="settings-card">
+        <div class="settings-row">
+          <div class="icon-circle" style="background:var(--accent-dim);color:var(--accent)">👤</div>
+          <span class="label">抖音账号</span>
+          <span class="value">已登录</span>
+          <span class="arrow">›</span>
+        </div>
+        <div class="settings-row">
+          <div class="icon-circle" style="background:rgba(255,94,58,0.15);color:#FF5E3A">🎬</div>
+          <span class="label">红果账号</span>
+          <span class="value">未绑定</span>
+          <span class="arrow">›</span>
+        </div>
+        <div class="settings-row">
+          <div class="icon-circle" style="background:rgba(0,168,232,0.15);color:#00A8E8">📺</div>
+          <span class="label">B站账号</span>
+          <span class="value">已登录</span>
+          <span class="arrow">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-group-title">播放</div>
+      <div class="settings-card">
+        <div class="settings-row">
+          <div class="icon-circle" style="background:rgba(52,199,89,0.15);color:#34C759">▶</div>
+          <span class="label">默认画质</span>
+          <span class="value">1080P</span>
+          <span class="arrow">›</span>
+        </div>
+        <div class="settings-row">
+          <div class="icon-circle" style="background:rgba(255,159,10,0.15);color:#FF9F0A">⟳</div>
+          <span class="label">WiFi 下自动播放</span>
+          <div class="toggle on" onclick="this.classList.toggle('on')"><div class="knob"></div></div>
+        </div>
+        <div class="settings-row">
+          <div class="icon-circle" style="background:rgba(94,92,230,0.15);color:#5E5CE6">弹幕</div>
+          <span class="label">弹幕显示</span>
+          <div class="toggle on" onclick="this.classList.toggle('on')"><div class="knob"></div></div>
+        </div>
+        <div class="settings-row">
+          <div class="icon-circle" style="background:rgba(191,90,242,0.15);color:#BF5AF2">↔</div>
+          <span class="label">竖屏滑动切换</span>
+          <div class="toggle" onclick="this.classList.toggle('on')"><div class="knob"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-group-title">外观</div>
+      <div class="settings-card">
+        <div class="settings-row">
+          <div class="icon-circle" style="background:rgba(255,255,255,0.08);color:#F5F5F7">🌙</div>
+          <span class="label">深色模式</span>
+          <span class="value">跟随系统</span>
+          <span class="arrow">›</span>
+        </div>
+        <div class="settings-row">
+          <div class="icon-circle" style="background:rgba(255,255,255,0.08);color:#F5F5F7">Aa</div>
+          <span class="label">字体大小</span>
+          <span class="value">标准</span>
+          <span class="arrow">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-group-title">数据</div>
+      <div class="settings-card">
+        <div class="settings-row">
+          <div class="icon-circle" style="background:rgba(255,159,10,0.15);color:#FF9F0A">🗑</div>
+          <span class="label">清除缓存</span>
+          <span class="value">128 MB</span>
+          <span class="arrow">›</span>
+        </div>
+        <div class="settings-row">
+          <div class="icon-circle" style="background:rgba(255,69,58,0.15);color:#FF453A">⚠</div>
+          <span class="label" style="color:#FF453A">清除观看历史</span>
+          <span class="arrow">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;padding:20px 0 40px;color:var(--text-tertiary);font-size:13px;">
+      MyDouyin v2.0.77<br>
+      <span style="font-size:11px;">Apache-2.0 License</span>
+    </div>
+  </div>
+
+  <div class="bottom-tab">
+    <button class="tab-item">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h4v11H3zm6-9h4v20H9zm6 5h4v15h-4z"/></svg>
+      <span>首页</span>
+    </button>
+    <button class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      <span>历史</span>
+    </button>
+    <button class="tab-item center-tab">
+      <div class="center-btn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+    </button>
+    <button class="tab-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>设置</span>
+    </button>
+    <button class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>我的</span>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════ 设计说明 ═══════ -->
+<div class="design-note">
+  <h3>MyDouyin UI 重设计</h3>
+  <p style="margin-bottom:12px">方向：<strong>暗色沉浸 + 内容即界面</strong></p>
+
+  <p><span class="tag" style="background:var(--accent-dim);color:var(--accent)">纯黑底</span> <span class="tag" style="background:rgba(255,255,255,0.06);color:#ccc">#0A0A0A 背景</span> <span class="tag" style="background:rgba(255,255,255,0.06);color:#ccc">#161618 卡片</span></p>
+
+  <ul>
+    <li>去掉 Cupertino 毛玻璃，改用纯深色沉浸</li>
+    <li>视频封面是主视觉，界面退后</li>
+    <li>强调色跟随平台切换（抖音红/红果橙/B站蓝）</li>
+    <li>底部 Tab 中央凸起播放按钮</li>
+    <li>平台切换用顶部胶囊而非全屏 Tab</li>
+    <li>设置页用分组卡片 + 图标圆角方块</li>
+  </ul>
+
+  <p style="margin-top:16px">三个手机分别展示：<strong>首页 Feed</strong>、<strong>观看历史</strong>、<strong>设置</strong>。首页可交互——点平台胶囊切换、点搜索进入搜索页、点底部播放按钮进入播放器。</p>
+</div>
+
+<script>
+const videoData = {
+  douyin: [
+    { emoji: '🌃', title: '城市夜景延时摄影｜4K', author: '光影日记', views: '128万', type: 'douyin', bg: 'linear-gradient(135deg,#1a1a2e,#16213e)' },
+    { emoji: '🍜', title: '冬日热饮自制 3 种配方', author: '美食探险家', views: '56万', type: 'douyin', bg: 'linear-gradient(135deg,#2d1b69,#11998e)' },
+    { emoji: '🐱', title: '猫咪第一次看到雪', author: '萌宠日常', views: '89万', type: 'douyin', bg: 'linear-gradient(135deg,#0f3460,#e94560)' },
+    { emoji: '💃', title: '跨年彩排花絮 提前看', author: '娱乐快讯', views: '234万', type: 'douyin', bg: 'linear-gradient(135deg,#1a1a2e,#4a0e0e)' },
+    { emoji: '🏔', title: '川西自驾 7 天路线', author: '旅行手记', views: '67万', type: 'douyin', bg: 'linear-gradient(135deg,#16213e,#0f3460)' },
+    { emoji: '🎵', title: '翻唱《起风了》live 版', author: '音乐仓库', views: '156万', type: 'douyin', bg: 'linear-gradient(135deg,#533483,#e94560)' },
+  ],
+  hongguo: [
+    { emoji: '👑', title: '霸总短剧 第 12 集 逆袭', author: '红果短剧', views: '312万', type: 'hongguo', bg: 'linear-gradient(135deg,#2d1b69,#FF5E3A)' },
+    { emoji: '💔', title: '重生后她让渣总跪了', author: '红果短剧', views: '198万', type: 'hongguo', bg: 'linear-gradient(135deg,#1a1a2e,#FF5E3A)' },
+    { emoji: '🎭', title: '古代权谋 第 3 集', author: '红果短剧', views: '145万', type: 'hongguo', bg: 'linear-gradient(135deg,#16213e,#e94560)' },
+    { emoji: '🚀', title: '逆袭人生 大结局', author: '红果短剧', views: '267万', type: 'hongguo', bg: 'linear-gradient(135deg,#0f3460,#533483)' },
+  ],
+  bili: [
+    { emoji: '🎮', title: '2026 年度最佳独立游戏 TOP10', author: '游戏实况君', views: '89万', type: 'bili', bg: 'linear-gradient(135deg,#00A8E8,#0f3460)' },
+    { emoji: '📚', title: '考研政治 全程带背 第 15 天', author: '考研加油', views: '34万', type: 'bili', bg: 'linear-gradient(135deg,#16213e,#00A8E8)' },
+    { emoji: '🎬', title: ' Films 推荐 冬季必看 5 部', author: '电影迷', views: '56万', type: 'bili', bg: 'linear-gradient(135deg,#1a1a2e,#00A8E8)' },
+    { emoji: '🔧', title: ' Rust 入门到造轮子 第 8 讲', author: '编程猫', views: '12万', type: 'bili', bg: 'linear-gradient(135deg,#533483,#0f3460)' },
+  ]
+};
+
+function renderGrid(platform) {
+  const grid = document.getElementById('videoGrid');
+  const data = videoData[platform] || videoData.douyin;
+  grid.innerHTML = data.map(v => `
+    <div class="video-card" onclick="showPlayer()">
+      <div class="thumb-placeholder" style="background:${v.bg}">${v.emoji}</div>
+      <span class="type-badge ${v.type}">${v.type === 'douyin' ? '抖音' : v.type === 'hongguo' ? '红果' : 'B站'}</span>
+      <span class="play-badge">▶ ${v.views}</span>
+      <div class="video-overlay">
+        <div class="video-title">${v.title}</div>
+        <div class="video-meta"><span class="author">${v.author}</span></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function switchPlatform(el) {
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  const accent = el.dataset.platform === 'hongguo' ? '#FF5E3A' : el.dataset.platform === 'bili' ? '#00A8E8' : '#FF2D55';
+  document.documentElement.style.setProperty('--accent', accent);
+  renderGrid(el.dataset.platform);
+}
+
+function showSearch() {
+  document.getElementById('feedPage').style.display = 'none';
+  document.getElementById('searchPage').classList.add('visible');
+  document.querySelector('.search-input').focus();
+}
+function hideSearch() {
+  document.getElementById('searchPage').classList.remove('visible');
+  document.getElementById('feedPage').style.display = 'block';
+}
+
+function showPlayer() {
+  document.getElementById('playerOverlay').classList.add('visible');
+}
+function hidePlayer() {
+  document.getElementById('playerOverlay').classList.remove('visible');
+}
+
+function switchTab(el, page) {
+  el.parentElement.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function switchTab2(el, page) {
+  el.parentElement.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// 初始渲染
+renderGrid('douyin');
+</script>
+</body>
+</html>
