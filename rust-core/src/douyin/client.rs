@@ -15,6 +15,8 @@ use super::abogus::Signer;
 pub const DOUYIN_UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
 
 const BASE_QUERY: &str = "device_platform=webapp&aid=6383&channel=channel_pc_web&pc_client_type=1&version_code=190500&version_name=19.5.0&cookie_enabled=true&screen_width=1920&screen_height=1080&browser_language=zh-CN&browser_platform=Win32&browser_name=Chrome&browser_version=130.0.0.0&browser_online=true&engine_name=Blink&engine_version=130.0.0.0&os_name=Windows&os_version=10&cpu_core_num=8&device_memory=8&platform=PC";
+const MOBILE_QUERY: &str = "device_platform=webapp&aid=6383&channel=channel_pc_web&pc_client_type=1&version_code=190500&version_name=19.5.0&cookie_enabled=true&screen_width=390&screen_height=844&browser_language=zh-CN&browser_platform=Linux%20armv8l&browser_name=Chrome&browser_version=130.0.0.0&browser_online=true&engine_name=Blink&engine_version=130.0.0.0&os_name=Android&os_version=13&cpu_core_num=8&device_memory=8&platform=Android";
+const MOBILE_UA: &str = "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36";
 
 const ALNUM: &[u8] = b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 const TOKEN_CHARS: &[u8] = b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
@@ -327,13 +329,15 @@ impl DouyinClient {
         self.call_with_referer(method, path, extra, body, None).await
     }
 
-    async fn call_with_referer(
+    async fn call_with_context(
         &self,
         method: &str,
         path: &str,
         extra: &str,
         body: &str,
         referer: Option<&str>,
+        base_query: &str,
+        ua: &str,
     ) -> Result<Vec<u8>, String> {
         self.ensure_anonymous_if_needed().await;
         let l = self.login.read().clone();
@@ -358,7 +362,7 @@ impl DouyinClient {
 
         let mut q = format!(
             "{}&verifyFp={}&fp={}",
-            BASE_QUERY,
+            base_query,
             url_enc(&fp),
             url_enc(&fp)
         );
@@ -387,7 +391,7 @@ impl DouyinClient {
             self.http.get(&url)
         };
         req = req
-            .header("User-Agent", DOUYIN_UA)
+            .header("User-Agent", ua)
             .header("Referer", referer.unwrap_or("https://www.douyin.com/"))
             .header("Cookie", &l.cookie);
         if !l.uifid.is_empty() {
@@ -405,6 +409,33 @@ impl DouyinClient {
         }
         let bytes = resp.bytes().await.map_err(|e| e.to_string())?;
         Ok(bytes.to_vec())
+    }
+
+    async fn call_with_referer(
+        &self,
+        method: &str,
+        path: &str,
+        extra: &str,
+        body: &str,
+        referer: Option<&str>,
+    ) -> Result<Vec<u8>, String> {
+        self.call_with_context(method, path, extra, body, referer, BASE_QUERY, DOUYIN_UA)
+            .await
+    }
+
+    async fn get_json_mobile(
+        &self,
+        method: &str,
+        path: &str,
+        extra: &str,
+    ) -> Result<Value, String> {
+        let bytes = self
+            .call_with_context(method, path, extra, "", None, MOBILE_QUERY, MOBILE_UA)
+            .await?;
+        if bytes.is_empty() {
+            return Err("抖音手机 Web 返回空响应".to_string());
+        }
+        serde_json::from_slice(&bytes).map_err(|e| format!("dy json: {}", e))
     }
 
     async fn get_json(&self, method: &str, path: &str, extra: &str) -> Result<Value, String> {
@@ -436,7 +467,21 @@ impl DouyinClient {
             "count=10&refresh_index={}&video_type_select=1&aweme_pc_rec_raw_data=%7B%7D&globalwid=&pull_type=0",
             idx
         );
-        let val = self.get_json("GET", "/aweme/v1/web/tab/feed/", &q).await?;
+        let val = match self.get_json_mobile("GET", "/aweme/v1/web/tab/feed/", &q).await {
+            Ok(v) => {
+                let has_items = v
+                    .get("aweme_list")
+                    .and_then(|a| a.as_array())
+                    .map(|a| !a.is_empty())
+                    .unwrap_or(false);
+                if has_items {
+                    v
+                } else {
+                    self.get_json("GET", "/aweme/v1/web/tab/feed/", &q).await?
+                }
+            }
+            Err(_) => self.get_json("GET", "/aweme/v1/web/tab/feed/", &q).await?,
+        };
         let list = val.get("aweme_list").and_then(|v| v.as_array()).cloned().unwrap_or_default();
         Ok(parse_videos(&list))
     }
@@ -981,8 +1026,12 @@ fn pick_play_url(vid: &Value) -> (String, i32, i32, Vec<DyQuality>) {
     let top = vid.get("play_addr").unwrap_or(&Value::Null);
     let mut best_url = String::new();
     let mut best_size = i64::MAX;
-    let mut best_w = top.get("width").and_then(|v| v.as_i64()).unwrap_or(0) as i32;
-    let mut best_h = top.get("height").and_then(|v| v.as_i64()).unwrap_or(0) as i32;
+    let top_w = top.get("width").and_then(|v| v.as_i64()).unwrap_or(0) as i32;
+    let top_h = top.get("height").and_then(|v| v.as_i64()).unwrap_or(0) as i32;
+    let vid_w = vid.get("width").and_then(|v| v.as_i64()).unwrap_or(0) as i32;
+    let vid_h = vid.get("height").and_then(|v| v.as_i64()).unwrap_or(0) as i32;
+    let mut best_w = if top_w > 0 { top_w } else { vid_w };
+    let mut best_h = if top_h > 0 { top_h } else { vid_h };
     let mut qualities = Vec::new();
 
     if let Some(gears) = vid.get("bit_rate").and_then(|v| v.as_array()) {
@@ -1001,7 +1050,9 @@ fn pick_play_url(vid: &Value) -> (String, i32, i32, Vec<DyQuality>) {
             let sz = addr.get("data_size").and_then(|v| v.as_i64()).unwrap_or(0);
             let w = addr.get("width").and_then(|v| v.as_i64()).unwrap_or(0) as i32;
             let h = addr.get("height").and_then(|v| v.as_i64()).unwrap_or(0) as i32;
-            let short = w.min(h);
+            let ew = if w > 0 { w } else { best_w };
+            let eh = if h > 0 { h } else { best_h };
+            let short = ew.min(eh);
             let q_name = match short {
                 2000.. => "4K",
                 1400.. => "2K",
@@ -1017,8 +1068,8 @@ fn pick_play_url(vid: &Value) -> (String, i32, i32, Vec<DyQuality>) {
             if is_h265 == 0 && !name.starts_with("adapt") && sz > 0 && sz < best_size {
                 best_size = sz;
                 best_url = u;
-                best_w = w;
-                best_h = h;
+                best_w = ew;
+                best_h = eh;
             }
         }
     }
