@@ -570,6 +570,8 @@ private fun DouyinVideoPage(
     video: DyVideo,
     isActive: Boolean,
     hasFloatingBottomBar: Boolean = false,
+    showActionRail: Boolean = false,
+    onClose: (() -> Unit)? = null,
     savedPositionMs: Long = 0L,
     onSavePosition: (Long) -> Unit = {},
     onSkipNext: (() -> Unit)? = null,
@@ -907,6 +909,55 @@ private fun DouyinVideoPage(
             modifier = Modifier.fillMaxSize()
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
+                if (!widescreenMode && onClose != null) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .statusBarsPadding()
+                            .height(48.dp)
+                            .padding(horizontal = 12.dp)
+                    ) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .align(Alignment.CenterStart)
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = 0.14f))
+                                .clickable(onClick = onClose)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.ArrowBackIosNew,
+                                contentDescription = "返回",
+                                tint = Color.White,
+                                modifier = Modifier.size(17.dp)
+                            )
+                        }
+                        Text(
+                            text = "推荐",
+                            color = Color.White,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.align(Alignment.Center)
+                        )
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .align(Alignment.CenterEnd)
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = 0.14f))
+                                .clickable { menuExpanded = true }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.MoreHoriz,
+                                contentDescription = "更多",
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
                 if (widescreenMode) {
                     SoftLightSurface(
                         shape = RoundedCornerShape(22.dp),
@@ -1103,7 +1154,7 @@ private fun DouyinVideoPage(
         }
 
         // 右侧互动栏（点赞/评论/收藏/分享）
-        if (!widescreenMode && !video.isAlbum && hasFloatingBottomBar) {
+        if (!widescreenMode && !video.isAlbum && (hasFloatingBottomBar || showActionRail)) {
             var localCollected by remember(video.id) { mutableStateOf(false) }
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -1313,22 +1364,10 @@ private fun DouyinFullScreenSinglePlayer(
             settings = settings,
             video = video,
             isActive = true,
+            showActionRail = true,
+            onClose = onClose,
             onWidescreenChange = { widescreenActive = it }
         )
-        if (!widescreenActive) {
-            CupertinoGlassSurface(
-                shape = CircleShape,
-                color = Color.Black.copy(alpha = 0.45f),
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .statusBarsPadding()
-                    .padding(12.dp)
-                    .size(40.dp)
-                    .clickable(onClick = onClose)
-            ) {
-                Icon(Icons.Default.ArrowBackIosNew, contentDescription = "返回", tint = Color.White, modifier = Modifier.size(18.dp).align(Alignment.Center))
-            }
-        }
     }
 }
 

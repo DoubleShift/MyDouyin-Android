@@ -47,26 +47,9 @@ fun SourceLauncherScreen(
             .background(c.background)
             .statusBarsPadding()
     ) {
-        // 品牌：黑色音符
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .padding(start = 18.dp, top = 10.dp)
-                .size(56.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .background(Color.Black)
-        ) {
-            Icon(
-                imageVector = SourceId.DOUYIN.icon,
-                contentDescription = "MyDouyin",
-                tint = Color.White,
-                modifier = Modifier.size(30.dp)
-            )
-        }
-
         LazyVerticalGrid(
             columns = GridCells.Fixed(4),
-            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 26.dp, bottom = 110.dp),
+            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 110.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.weight(1f).fillMaxWidth()
