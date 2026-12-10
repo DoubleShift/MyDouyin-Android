@@ -61,11 +61,9 @@ import dev.margbug.mydouyin.core.CoreState
 import dev.margbug.mydouyin.data.CoreRepository
 import dev.margbug.mydouyin.data.SettingsStore
 import dev.margbug.mydouyin.data.model.DyVideo
-import dev.margbug.mydouyin.ui.cupertino.CupertinoTabItem
 import dev.margbug.mydouyin.ui.cupertino.LocalHazeState
 import dev.margbug.mydouyin.ui.cupertino.LocalLiquidGlassEnabled
 import dev.margbug.mydouyin.ui.cupertino.LocalOnDarkMedia
-import dev.margbug.mydouyin.ui.cupertino.PreviewFlatTabBar
 import dev.margbug.mydouyin.ui.state.AppSessionState
 import dev.margbug.mydouyin.ui.state.DouyinSubTab
 import dev.margbug.mydouyin.ui.theme.AppMode
@@ -79,8 +77,6 @@ private enum class RootTab(val title: String) {
     SETTINGS("设置"),
     MINE("我的")
 }
-
-private val RootTabs = listOf(RootTab.HOME, RootTab.HISTORY, RootTab.SETTINGS, RootTab.MINE)
 
 private sealed interface OverlayRoute {
     data object None : OverlayRoute
@@ -247,39 +243,31 @@ fun MainShell(
                                     ) {
                                         Row(
                                             verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .statusBarsPadding()
                                                 .padding(top = 6.dp, start = 16.dp, end = 16.dp)
-                                                .height(46.dp)
+                                                .height(40.dp)
                                         ) {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                                modifier = Modifier.weight(1f)
+                                            Spacer(Modifier.weight(1f))
+                                            Box(
+                                                contentAlignment = Alignment.Center,
+                                                modifier = Modifier
+                                                    .size(36.dp)
+                                                    .clip(CircleShape)
+                                                    .background(c.cardBackground)
+                                                    .clickable(
+                                                        interactionSource = remember { MutableInteractionSource() },
+                                                        indication = null
+                                                    ) { rootTab = RootTab.SETTINGS }
                                             ) {
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    modifier = Modifier
-                                                        .clip(RoundedCornerShape(20.dp))
-                                                        .background(c.accent)
-                                                        .padding(horizontal = 13.dp, vertical = 7.dp)
-                                                ) {
-                                                    Box(
-                                                        modifier = Modifier
-                                                            .size(6.dp)
-                                                            .clip(CircleShape)
-                                                            .background(Color.White)
-                                                    )
-                                                    Spacer(Modifier.width(6.dp))
-                                                    Text(
-                                                        text = "抖音",
-                                                        color = Color.White,
-                                                        fontSize = 13.sp,
-                                                        fontWeight = FontWeight.SemiBold,
-                                                        maxLines = 1
-                                                    )
-                                                }
+                                                Icon(
+                                                    imageVector = Icons.Default.Settings,
+                                                    contentDescription = "设置",
+                                                    tint = c.secondaryLabel,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
                                             }
                                             Box(
                                                 contentAlignment = Alignment.Center,
@@ -290,46 +278,16 @@ fun MainShell(
                                                     .clickable(
                                                         interactionSource = remember { MutableInteractionSource() },
                                                         indication = null
-                                                    ) { showSearch = true }
+                                                    ) { rootTab = RootTab.HISTORY }
                                             ) {
                                                 Icon(
-                                                    imageVector = Icons.Default.Search,
-                                                    contentDescription = "搜索",
+                                                    imageVector = Icons.Default.History,
+                                                    contentDescription = "历史",
                                                     tint = c.secondaryLabel,
                                                     modifier = Modifier.size(18.dp)
                                                 )
                                             }
                                         }
-                                    }
-
-                                    AnimatedVisibility(
-                                        visible = !hasInnerFullScreenOverlay,
-                                        enter = fadeIn() + slideInVertically { it },
-                                        exit = fadeOut() + slideOutVertically { it },
-                                        modifier = Modifier
-                                            .align(Alignment.BottomCenter)
-                                            .fillMaxWidth()
-                                    ) {
-                                        PreviewFlatTabBar(
-                                            tabs = listOf(
-                                                CupertinoTabItem("首页", Icons.Default.Home),
-                                                CupertinoTabItem("历史", Icons.Default.History),
-                                                CupertinoTabItem("设置", Icons.Default.Settings),
-                                                CupertinoTabItem("我的", Icons.Default.Person)
-                                            ),
-                                            selectedIndex = RootTabs.indexOf(rootTab),
-                                            onSelect = { idx ->
-                                                showSearch = false
-                                                rootTab = RootTabs.getOrElse(idx) { RootTab.HOME }
-                                            },
-                                            onCenterClick = {
-                                                rootTab = RootTab.HOME
-                                                sessionState.douyin.feedVideos.firstOrNull()?.let { first ->
-                                                    sessionState.douyin.activeTab = DouyinSubTab.RECOMMEND
-                                                    sessionState.douyin.selectedGridVideo = first
-                                                }
-                                            }
-                                        )
                                     }
                                 }
                             }
