@@ -79,6 +79,9 @@ import dev.margbug.mydouyin.ui.cupertino.cupertinoPressScale
 import dev.margbug.mydouyin.ui.state.DouyinSessionState
 import dev.margbug.mydouyin.ui.state.DouyinSubTab
 import dev.margbug.mydouyin.ui.theme.LocalCupertinoColors
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -113,10 +116,16 @@ fun DouyinScreen(
         scope.launch {
             state.feedLoading = true
             state.feedError = null
-            runCatching { repo.dyFeed() }
+            runCatching {
+                coroutineScope {
+                    (0 until 3).map {
+                        async { runCatching { repo.dyFeed() }.getOrDefault(emptyList()) }
+                    }.awaitAll().flatten()
+                }
+            }
                 .onSuccess { items ->
                     if (reset) {
-                        state.feedVideos = items
+                        state.feedVideos = items.distinctBy { it.id }
                         state.feedPageIndex = 0
                     } else {
                         val existingIds = state.feedVideos.mapTo(HashSet()) { it.id }
@@ -184,8 +193,8 @@ fun DouyinScreen(
     }
 
     LaunchedEffect(orientedFeed.size, state.feedLoading, isLandscape) {
-        if (!state.feedLoading && orientedFeed.size < 4 && state.feedVideos.size < 80) {
-            kotlinx.coroutines.delay(250)
+        if (!state.feedLoading && orientedFeed.size < 6 && state.feedVideos.size < 120) {
+            kotlinx.coroutines.delay(120)
             loadMoreFeed(reset = false)
         }
     }
