@@ -47,6 +47,8 @@ fun SourceLauncherScreen(
     onOpen: (SourceId) -> Unit
 ) {
     val c = LocalCupertinoColors.current
+    val scope = rememberCoroutineScope()
+    var navigating by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier
             .fillMaxSize()
