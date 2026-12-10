@@ -66,6 +66,9 @@ import dev.margbug.mydouyin.ui.cupertino.LocalHazeState
 import dev.margbug.mydouyin.ui.cupertino.LocalLiquidGlassEnabled
 import dev.margbug.mydouyin.ui.cupertino.LocalOnDarkMedia
 import dev.margbug.mydouyin.ui.cupertino.PreviewFlatTabBar
+import dev.margbug.mydouyin.ui.source.SourceComingSoonScreen
+import dev.margbug.mydouyin.ui.source.SourceId
+import dev.margbug.mydouyin.ui.source.SourceLauncherScreen
 import dev.margbug.mydouyin.ui.state.AppSessionState
 import dev.margbug.mydouyin.ui.state.DouyinSubTab
 import dev.margbug.mydouyin.ui.theme.AppMode
@@ -100,6 +103,8 @@ fun MainShell(
 
     var activeMode by remember { mutableStateOf(AppMode.DOUYIN) }
     var rootTab by remember { mutableStateOf(RootTab.HOME) }
+    var inLauncher by remember { mutableStateOf(true) }
+    var currentSource by remember { mutableStateOf(SourceId.DOUYIN) }
     var overlay by remember { mutableStateOf<OverlayRoute>(OverlayRoute.None) }
     var showSearch by remember { mutableStateOf(false) }
     var hasInnerFullScreenOverlay by remember { mutableStateOf(false) }
@@ -118,15 +123,18 @@ fun MainShell(
         sessionState.douyin.activeTab = DouyinSubTab.RECOMMEND
         sessionState.douyin.selectedGridVideo = null
         sessionState.douyin.activeLiveRoom = null
+        currentSource = SourceId.DOUYIN
         activeMode = AppMode.DOUYIN
+        inLauncher = false
         rootTab = RootTab.HOME
     }
 
-    BackHandler(enabled = showSearch || overlay != OverlayRoute.None || rootTab != RootTab.HOME) {
+    BackHandler(enabled = showSearch || overlay != OverlayRoute.None || rootTab != RootTab.HOME || !inLauncher) {
         when {
             showSearch -> showSearch = false
             overlay != OverlayRoute.None -> overlay = OverlayRoute.None
-            else -> rootTab = RootTab.HOME
+            rootTab != RootTab.HOME -> rootTab = RootTab.HOME
+            !inLauncher -> inLauncher = true
         }
     }
 
@@ -209,44 +217,55 @@ fun MainShell(
                                     ) {
                                         when (rootTab) {
                                             RootTab.HOME -> {
-                                                when (activeMode) {
-                                                    AppMode.DOUYIN -> DouyinScreen(
-                                                        repo = repo,
-                                                        settings = settings,
-                                                        state = sessionState.douyin,
-                                                        refreshSignal = dyRefreshSignal,
-                                                        isScreenActive = (rootTab == RootTab.HOME && activeMode == AppMode.DOUYIN && overlay == OverlayRoute.None && !showSearch),
-                                                        showSubTabs = true,
-                                                        onFullScreenOverlayChange = { inner ->
-                                                            hasInnerFullScreenOverlay = inner
+                                                if (inLauncher) {
+                                                    SourceLauncherScreen(
+                                                        onOpen = { src ->
+                                                            currentSource = src
+                                                            inLauncher = false
+                                                            src.mode?.let { activeMode = it }
                                                         }
                                                     )
-                                                    AppMode.HONGGUO -> HongguoScreen(
-                                                        repo = repo,
-                                                        settings = settings,
-                                                        state = sessionState.hongguo,
-                                                        refreshSignal = hgRefreshSignal,
-                                                        isScreenActive = (rootTab == RootTab.HOME && activeMode == AppMode.HONGGUO && overlay == OverlayRoute.None && !showSearch),
-                                                        showSubTabs = true,
-                                                        onFullScreenOverlayChange = { inner ->
-                                                            hasInnerFullScreenOverlay = inner
-                                                        },
-                                                        onOpenSeries = { sid, ep ->
-                                                            overlay = OverlayRoute.HongguoPlayer(sid, ep)
-                                                        }
-                                                    )
-                                                    AppMode.BILI -> BiliScreen(
-                                                        repo = repo,
-                                                        state = sessionState.bili,
-                                                        refreshSignal = biliRefreshSignal,
-                                                        showSubTabs = true,
-                                                        onFullScreenOverlayChange = { inner ->
-                                                            hasInnerFullScreenOverlay = inner
-                                                        },
-                                                        onOpenVideo = { bvid, cid ->
-                                                            overlay = OverlayRoute.BiliPlayer(bvid, cid)
-                                                        }
-                                                    )
+                                                } else {
+                                                    when (currentSource) {
+                                                        SourceId.DOUYIN -> DouyinScreen(
+                                                            repo = repo,
+                                                            settings = settings,
+                                                            state = sessionState.douyin,
+                                                            refreshSignal = dyRefreshSignal,
+                                                            isScreenActive = (rootTab == RootTab.HOME && !inLauncher && currentSource == SourceId.DOUYIN && overlay == OverlayRoute.None && !showSearch),
+                                                            showSubTabs = true,
+                                                            onFullScreenOverlayChange = { inner ->
+                                                                hasInnerFullScreenOverlay = inner
+                                                            }
+                                                        )
+                                                        SourceId.HONGGUO -> HongguoScreen(
+                                                            repo = repo,
+                                                            settings = settings,
+                                                            state = sessionState.hongguo,
+                                                            refreshSignal = hgRefreshSignal,
+                                                            isScreenActive = (rootTab == RootTab.HOME && !inLauncher && currentSource == SourceId.HONGGUO && overlay == OverlayRoute.None && !showSearch),
+                                                            showSubTabs = true,
+                                                            onFullScreenOverlayChange = { inner ->
+                                                                hasInnerFullScreenOverlay = inner
+                                                            },
+                                                            onOpenSeries = { sid, ep ->
+                                                                overlay = OverlayRoute.HongguoPlayer(sid, ep)
+                                                            }
+                                                        )
+                                                        SourceId.BILI -> BiliScreen(
+                                                            repo = repo,
+                                                            state = sessionState.bili,
+                                                            refreshSignal = biliRefreshSignal,
+                                                            showSubTabs = true,
+                                                            onFullScreenOverlayChange = { inner ->
+                                                                hasInnerFullScreenOverlay = inner
+                                                            },
+                                                            onOpenVideo = { bvid, cid ->
+                                                                overlay = OverlayRoute.BiliPlayer(bvid, cid)
+                                                            }
+                                                        )
+                                                        else -> SourceComingSoonScreen(currentSource)
+                                                    }
                                                 }
                                             }
                                             RootTab.HISTORY -> HistoryScreen(
@@ -255,10 +274,14 @@ fun MainShell(
                                                 onOpenItem = { item ->
                                                     when (item.src) {
                                                         "hongguo" -> {
+                                                            currentSource = SourceId.HONGGUO
+                                                            inLauncher = false
                                                             activeMode = AppMode.HONGGUO
                                                             overlay = OverlayRoute.HongguoPlayer(item.id, item.ep.coerceAtLeast(1))
                                                         }
                                                         "bili" -> {
+                                                            currentSource = SourceId.BILI
+                                                            inLauncher = false
                                                             activeMode = AppMode.BILI
                                                             overlay = OverlayRoute.BiliPlayer(item.id, item.cid)
                                                         }
@@ -269,7 +292,9 @@ fun MainShell(
                                                                 if (target != null) {
                                                                     openDouyinVideoInFeed(target)
                                                                 } else {
+                                                                    currentSource = SourceId.DOUYIN
                                                                     activeMode = AppMode.DOUYIN
+                                                                    inLauncher = false
                                                                     rootTab = RootTab.HOME
                                                                 }
                                                             }
@@ -299,11 +324,15 @@ fun MainShell(
                                             onOpenDouyinVideo = ::openDouyinVideoInFeed,
                                             onOpenHongguoSeries = { sid, ep ->
                                                 showSearch = false
+                                                currentSource = SourceId.HONGGUO
+                                                inLauncher = false
                                                 activeMode = AppMode.HONGGUO
                                                 overlay = OverlayRoute.HongguoPlayer(sid, ep)
                                             },
                                             onOpenBiliVideo = { bvid, cid ->
                                                 showSearch = false
+                                                currentSource = SourceId.BILI
+                                                inLauncher = false
                                                 activeMode = AppMode.BILI
                                                 overlay = OverlayRoute.BiliPlayer(bvid, cid)
                                             }
@@ -311,7 +340,7 @@ fun MainShell(
                                     }
 
                                     AnimatedVisibility(
-                                        visible = rootTab == RootTab.HOME && !showSearch && !hasInnerFullScreenOverlay,
+                                        visible = rootTab == RootTab.HOME && !inLauncher && !showSearch && !hasInnerFullScreenOverlay,
                                         enter = fadeIn() + slideInVertically { -it },
                                         exit = fadeOut() + slideOutVertically { -it },
                                         modifier = Modifier
@@ -326,45 +355,36 @@ fun MainShell(
                                                 .padding(top = 6.dp, start = 16.dp, end = 16.dp)
                                                 .height(46.dp)
                                         ) {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                                modifier = Modifier.weight(1f)
+                                            Box(
+                                                contentAlignment = Alignment.Center,
+                                                modifier = Modifier
+                                                    .size(26.dp)
+                                                    .clip(RoundedCornerShape(8.dp))
+                                                    .background(currentSource.brand)
                                             ) {
-                                                AppMode.entries.forEach { mode ->
-                                                    val selected = mode == activeMode
-                                                    val shortLabel = if (mode == AppMode.HONGGUO) "红果" else mode.label
-                                                    Row(
-                                                        verticalAlignment = Alignment.CenterVertically,
-                                                        modifier = Modifier
-                                                            .clip(RoundedCornerShape(20.dp))
-                                                            .background(if (selected) c.accent else Color.Transparent)
-                                                            .clickable(
-                                                                interactionSource = remember { MutableInteractionSource() },
-                                                                indication = null
-                                                            ) {
-                                                                activeMode = mode
-                                                                rootTab = RootTab.HOME
-                                                            }
-                                                            .padding(horizontal = 13.dp, vertical = 7.dp)
-                                                    ) {
-                                                        Box(
-                                                            modifier = Modifier
-                                                                .size(6.dp)
-                                                                .clip(CircleShape)
-                                                                .background(mode.accent)
-                                                        )
-                                                        Spacer(Modifier.width(6.dp))
-                                                        Text(
-                                                            text = shortLabel,
-                                                            color = if (selected) Color.White else c.secondaryLabel,
-                                                            fontSize = 13.sp,
-                                                            fontWeight = FontWeight.SemiBold,
-                                                            maxLines = 1
-                                                        )
-                                                    }
-                                                }
+                                                Icon(
+                                                    imageVector = currentSource.icon,
+                                                    contentDescription = currentSource.title,
+                                                    tint = Color.White,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
                                             }
+                                            Spacer(Modifier.width(8.dp))
+                                            Text(
+                                                text = currentSource.title,
+                                                color = c.label,
+                                                fontSize = 15.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1
+                                            )
+                                            Spacer(Modifier.width(4.dp))
+                                            Text(
+                                                text = currentSource.subtitle,
+                                                color = c.tertiaryLabel,
+                                                fontSize = 11.sp,
+                                                maxLines = 1
+                                            )
+                                            Spacer(Modifier.weight(1f))
                                             Box(
                                                 contentAlignment = Alignment.Center,
                                                 modifier = Modifier
@@ -404,22 +424,9 @@ fun MainShell(
                                             selectedIndex = RootTabs.indexOf(rootTab),
                                             onSelect = { idx ->
                                                 showSearch = false
-                                                rootTab = RootTabs.getOrElse(idx) { RootTab.HOME }
-                                            },
-                                            onCenterClick = {
-                                                rootTab = RootTab.HOME
-                                                when (activeMode) {
-                                                    AppMode.DOUYIN -> sessionState.douyin.feedVideos.firstOrNull()?.let { first ->
-                                                        sessionState.douyin.activeTab = DouyinSubTab.RECOMMEND
-                                                        sessionState.douyin.selectedGridVideo = first
-                                                    }
-                                                    AppMode.HONGGUO -> sessionState.hongguo.items.firstOrNull()?.let { series ->
-                                                        overlay = OverlayRoute.HongguoPlayer(series.id, 1)
-                                                    }
-                                                    AppMode.BILI -> sessionState.bili.videos.firstOrNull()?.let { video ->
-                                                        overlay = OverlayRoute.BiliPlayer(video.bvid, video.cid)
-                                                    }
-                                                }
+                                                val tab = RootTabs.getOrElse(idx) { RootTab.HOME }
+                                                if (tab == RootTab.HOME) inLauncher = true
+                                                rootTab = tab
                                             }
                                         )
                                     }

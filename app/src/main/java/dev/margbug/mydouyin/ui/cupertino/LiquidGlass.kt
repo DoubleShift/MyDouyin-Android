@@ -688,15 +688,14 @@ fun PreviewCenterPlayBar(
 }
 
 /**
- * 白色稿底部导航：通栏白底 + 顶部发丝线 + 五槽（中央凸起播放键）。
- * 与设计稿一致：内容高度 60dp，播放键 44dp 上浮 10dp。
+ * 白色稿底部导航：通栏白底 + 顶部发丝线 + 四槽。
+ * 按设计稿去掉中央播放键。
  */
 @Composable
 fun PreviewFlatTabBar(
     tabs: List<CupertinoTabItem>,
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
-    onCenterClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val c = LocalCupertinoColors.current
@@ -712,10 +711,7 @@ fun PreviewFlatTabBar(
                 .navigationBarsPadding()
                 .height(60.dp)
         ) {
-            val left = tabs.take(2)
-            val right = tabs.drop(2).take(2)
-
-            left.forEachIndexed { idx, tab ->
+            tabs.take(4).forEachIndexed { idx, tab ->
                 FlatTabCell(
                     tab = tab,
                     selected = idx == selectedIndex,
@@ -723,46 +719,6 @@ fun PreviewFlatTabBar(
                 ) {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onSelect(idx)
-                }
-            }
-
-            Box(
-                contentAlignment = Alignment.TopCenter,
-                modifier = Modifier.weight(1f).fillMaxHeight()
-            ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .offset(y = (-10).dp)
-                        .size(44.dp)
-                        .shadow(8.dp, CircleShape)
-                        .clip(CircleShape)
-                        .background(c.accent)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            onCenterClick()
-                        }
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.PlayArrow,
-                        contentDescription = "播放",
-                        tint = Color.White,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-            }
-
-            right.forEachIndexed { idx, tab ->
-                FlatTabCell(
-                    tab = tab,
-                    selected = (idx + 2) == selectedIndex,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onSelect(idx + 2)
                 }
             }
         }
