@@ -129,7 +129,10 @@ fun HistoryScreen(
         }
 
         when {
-            state.loading && state.items.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            state.loading && state.items.isEmpty() -> Box(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
                 CircularProgressIndicator(color = c.accent)
             }
             state.items.isEmpty() -> {
@@ -137,7 +140,8 @@ fun HistoryScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier
-                        .fillMaxSize()
+                        .weight(1f)
+                        .fillMaxWidth()
                         .padding(bottom = 80.dp),
                 ) {
                     Spacer(Modifier.weight(1f))
@@ -162,7 +166,7 @@ fun HistoryScreen(
                     bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 96.dp
                 ),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.weight(1f).fillMaxWidth()
             ) {
                 items(state.items, key = { item -> item.src + "_" + item.id + "_" + item.at }) { item ->
                     HistoryCard(item = item, onClick = { onOpenItem(item) })

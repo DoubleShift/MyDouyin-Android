@@ -168,13 +168,14 @@ fun SearchScreen(
 
         val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 100.dp
         if (state.loading) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = c.accent)
             }
         } else if (state.result == null) {
             LazyColumn(
                 contentPadding = PaddingValues(bottom = navBottom),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.weight(1f).fillMaxWidth()
             ) {
                 if (state.hotDy.isNotEmpty()) {
                     item {
@@ -283,7 +284,7 @@ fun SearchScreen(
         } else {
             val r = state.result!!
             if (r.hongguo.isEmpty() && r.bili.isEmpty() && r.douyin.isEmpty() && r.errors.isEmpty()) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Text(
                         text = "未找到与「${state.query}」相关的内容",
                         color = c.secondaryLabel,
@@ -294,7 +295,8 @@ fun SearchScreen(
                 LazyColumn(
                     state = state.listState,
                     contentPadding = PaddingValues(bottom = navBottom),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.weight(1f).fillMaxWidth()
                 ) {
                     r.errors.forEach { (src, err) ->
                         item {
