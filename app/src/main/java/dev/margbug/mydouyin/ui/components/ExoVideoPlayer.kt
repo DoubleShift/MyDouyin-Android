@@ -105,15 +105,13 @@ fun ExoVideoPlayer(
             isBuffering = false
             onDispose { }
         } else {
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-                player.setAudioAttributes(
-                    android.media.AudioAttributes.Builder()
-                        .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
-                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MOVIE)
-                        .build(),
-                    true
-                )
-            }
+            player.setAudioAttributes(
+                androidx.media3.common.AudioAttributes.Builder()
+                    .setUsage(androidx.media3.common.C.USAGE_MEDIA)
+                    .setContentType(androidx.media3.common.C.AUDIO_CONTENT_TYPE_MOVIE)
+                    .build(),
+                true
+            )
             isBuffering = player.playbackState == Player.STATE_BUFFERING
             val currentSize = player.videoSize
             if (currentSize.width > 0 && currentSize.height > 0) {
