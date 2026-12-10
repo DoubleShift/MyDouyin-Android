@@ -638,57 +638,49 @@ fun PreviewCenterPlayBar(
                     .fillMaxSize()
                     .padding(horizontal = 6.dp)
             ) {
-                tabs.take(2).forEachIndexed { i, tab ->
-                    PreviewTabCell(
-                        tab = tab,
-                        selected = i == safeIndex,
-                        onClick = {
-                            if (i != safeIndex) {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onSelect(i)
-                            } else onReselect?.invoke(i)
-                        },
-                        rowScope = this
-                    )
+                val slots = buildList {
+                    tabs.take(2).forEach { tab -> add("tab" to tab) }
+                    add("center" to null)
+                    tabs.drop(2).forEach { tab -> add("tab" to tab) }
                 }
-
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .width(64.dp)
-                        .fillMaxHeight()
-                        .clip(CircleShape)
-                        .background(c.accent)
-                        .shadow(6.dp, CircleShape)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
+                slots.forEachIndexed { slotIdx, (_, tab) ->
+                    if (tab == null) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .width(64.dp)
+                                .fillMaxHeight()
+                                .clip(CircleShape)
+                                .background(c.accent)
+                                .shadow(6.dp, CircleShape)
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null
+                                ) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onCenterClick()
+                                }
                         ) {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            onCenterClick()
+                            Icon(
+                                imageVector = Icons.Default.PlayArrow,
+                                contentDescription = "播放",
+                                tint = Color.White,
+                                modifier = Modifier.size(26.dp)
+                            )
                         }
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.PlayArrow,
-                        contentDescription = "播放",
-                        tint = Color.White,
-                        modifier = Modifier.size(26.dp)
-                    )
-                }
-
-                tabs.drop(2).forEachIndexed { i, tab ->
-                    val realIdx = i + 3
-                    PreviewTabCell(
-                        tab = tab,
-                        selected = realIdx == safeIndex,
-                        onClick = {
-                            if (realIdx != safeIndex) {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onSelect(realIdx)
-                            } else onReselect?.invoke(realIdx)
-                        },
-                        rowScope = this
-                    )
+                    } else {
+                        val tabIdx = if (slotIdx < 2) slotIdx else slotIdx - 1
+                        PreviewTabCell(
+                            tab = tab,
+                            selected = tabIdx == safeIndex,
+                            onClick = {
+                                if (tabIdx != safeIndex) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onSelect(tabIdx)
+                                } else onReselect?.invoke(tabIdx)
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -696,11 +688,10 @@ fun PreviewCenterPlayBar(
 }
 
 @Composable
-private fun PreviewTabCell(
+private fun RowScope.PreviewTabCell(
     tab: CupertinoTabItem,
     selected: Boolean,
-    onClick: () -> Unit,
-    rowScope: RowScope
+    onClick: () -> Unit
 ) {
     val c = LocalCupertinoColors.current
     val scale by animateFloatAsState(
@@ -712,7 +703,7 @@ private fun PreviewTabCell(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
-        modifier = rowScope
+        modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
             .clickable(
