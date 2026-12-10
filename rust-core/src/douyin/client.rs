@@ -464,7 +464,7 @@ impl DouyinClient {
     pub async fn feed(&self) -> Result<Vec<DyVideo>, String> {
         let idx = self.refresh.fetch_add(1, Ordering::Relaxed) + 1;
         let q = format!(
-            "count=10&refresh_index={}&video_type_select=1&aweme_pc_rec_raw_data=%7B%7D&globalwid=&pull_type=0",
+            "count=20&refresh_index={}&video_type_select=1&aweme_pc_rec_raw_data=%7B%7D&globalwid=&pull_type=0",
             idx
         );
         let val = match self.get_json_mobile("GET", "/aweme/v1/web/tab/feed/", &q).await {

@@ -183,6 +183,13 @@ fun DouyinScreen(
         if (state.feedVideos.isEmpty()) loadMoreFeed(reset = false)
     }
 
+    LaunchedEffect(orientedFeed.size, state.feedLoading, isLandscape) {
+        if (!state.feedLoading && orientedFeed.size < 4 && state.feedVideos.size < 80) {
+            kotlinx.coroutines.delay(250)
+            loadMoreFeed(reset = false)
+        }
+    }
+
     LaunchedEffect(state.activeTab, state.selectedPicksTab) {
         if (state.activeTab == DouyinSubTab.PICKS &&
             (state.picksVideos.isEmpty() || state.loadedPicksTab != state.selectedPicksTab)
