@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.VerticalPager
@@ -48,6 +49,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -238,18 +240,64 @@ fun DouyinScreen(
     Box(modifier = modifier.fillMaxSize()) {
         when (state.activeTab) {
             DouyinSubTab.RECOMMEND -> {
-                DouyinFeedPager(
-                    repo = repo,
-                    settings = settings,
-                    state = state,
-                    isScreenActive = isScreenActive,
-                    onNeedMore = { loadMoreFeed(reset = false) },
-                    onRefresh = {
-                        state.feedVideos = emptyList()
-                        loadMoreFeed(reset = true)
-                    },
-                    onWidescreenChange = { ws -> widescreenActive = ws }
-                )
+                Box(modifier = Modifier.fillMaxSize().background(c.background).padding(top = gridTopPad)) {
+                    if (state.feedVideos.isEmpty() && state.feedLoading) {
+                        CircularProgressIndicator(color = c.accent, modifier = Modifier.align(Alignment.Center))
+                    } else if (state.feedVideos.isEmpty()) {
+                        Column(
+                            modifier = Modifier.align(Alignment.Center),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = state.feedError ?: "下拉加载更多推荐视频",
+                                color = c.secondaryLabel,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(16.dp)
+                            )
+                            Button(
+                                onClick = {
+                                    state.feedVideos = emptyList()
+                                    loadMoreFeed(reset = true)
+                                },
+                                shape = RoundedCornerShape(16.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = c.accent)
+                            ) { Text("加载推荐视频") }
+                        }
+                    } else {
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(2),
+                            state = rememberLazyGridState(),
+                            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = floatingBottomPad),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            items(state.feedVideos, key = { it.id }) { video ->
+                                DouyinFeedGridCard(
+                                    item = video,
+                                    onClick = { state.selectedGridVideo = video }
+                                )
+                            }
+                            item(span = { GridItemSpan(2) }) {
+                                LaunchedEffect(state.feedVideos.size) {
+                                    if (!state.feedLoading) loadMoreFeed(reset = false)
+                                }
+                                Box(
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (state.feedLoading) {
+                                        CircularProgressIndicator(
+                                            color = c.accent,
+                                            modifier = Modifier.size(24.dp),
+                                            strokeWidth = 2.dp
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
             DouyinSubTab.PICKS -> {
                 Column(modifier = Modifier.fillMaxSize().background(c.background).padding(top = gridTopPad)) {
@@ -1099,6 +1147,80 @@ private fun DouyinVideoPage(
             },
             onDismiss = { showComments = false }
         )
+    }
+}
+
+@Composable
+private fun DouyinFeedGridCard(
+    item: DyVideo,
+    onClick: () -> Unit
+) {
+    val c = LocalCupertinoColors.current
+    Column(
+        modifier = Modifier
+            .cupertinoPressScale()
+            .clip(RoundedCornerShape(14.dp))
+            .background(c.cardBackground)
+            .border(0.5.dp, c.glassBorder, RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+    ) {
+        Box(modifier = Modifier.fillMaxWidth().aspectRatio(0.75f)) {
+            AsyncImage(
+                model = CoreManager.imageUrl("dy", item.cover.ifBlank { item.poster }),
+                contentDescription = item.desc,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+            if (item.durationMs > 0) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(6.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(Color.Black.copy(alpha = 0.55f))
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = formatDuration(item.durationMs),
+                        color = Color.White,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+        }
+        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
+            Text(
+                text = item.desc.ifBlank { item.author },
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.SemiBold,
+                color = c.label,
+                lineHeight = 17.sp
+            )
+            Spacer(Modifier.height(4.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = "@${item.author}",
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = c.secondaryLabel,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                if (item.likes > 0) {
+                    Text(
+                        text = "♥ ${formatCount(item.likes.toLong())}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = c.tertiaryLabel
+                    )
+                }
+            }
+        }
     }
 }
 

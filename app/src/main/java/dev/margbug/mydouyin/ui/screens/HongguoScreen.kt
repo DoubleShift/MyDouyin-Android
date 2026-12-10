@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
@@ -161,7 +162,7 @@ fun HongguoScreen(
             HgTab.DISCOVER -> {
                 val items = state.items
                 if (items.isEmpty()) {
-                    Box(Modifier.fillMaxSize().background(c.background), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxSize().padding(top = contentTopPad), contentAlignment = Alignment.Center) {
                         when {
                             state.loading -> CircularProgressIndicator(color = c.accent)
                             state.error != null -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -180,42 +181,37 @@ fun HongguoScreen(
                         }
                     }
                 } else {
-                    val safeInitPage = state.discoverPageIndex.coerceIn(0, (items.size - 1).coerceAtLeast(0))
-                    val pagerState = rememberPagerState(initialPage = safeInitPage, pageCount = { items.size })
-
-                    LaunchedEffect(pagerState.currentPage, items.size) {
-                        state.discoverPageIndex = pagerState.currentPage
-                        if (state.hasMore && pagerState.currentPage >= items.size - 2) {
-                            loadDiscover(reset = false)
+                    Box(modifier = Modifier.fillMaxSize().padding(top = contentTopPad)) {
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(2),
+                            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = floatingBottomPad),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            items(items, key = { it.id }) { series ->
+                                HgSeriesCard(series = series, onClick = { onOpenSeries(series.id, 1) })
+                            }
+                            if (state.hasMore) {
+                                item(span = { GridItemSpan(2) }) {
+                                    LaunchedEffect(items.size) {
+                                        if (!state.loading) loadDiscover(reset = false)
+                                    }
+                                    Box(
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        if (state.loading) {
+                                            CircularProgressIndicator(
+                                                color = c.accent,
+                                                modifier = Modifier.size(24.dp),
+                                                strokeWidth = 2.dp
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         }
-                    }
-
-                    LaunchedEffect(state.discoverPageIndex) {
-                        if (state.discoverPageIndex != pagerState.currentPage && state.discoverPageIndex in items.indices) {
-                            pagerState.scrollToPage(state.discoverPageIndex)
-                        }
-                    }
-
-                    VerticalPager(
-                        state = pagerState,
-                        beyondViewportPageCount = 1,
-                        modifier = Modifier.fillMaxSize().background(if (c.isDark) Color.Black else c.background)
-                    ) { page ->
-                        val series = items[page]
-                        HongguoFeedVideoPage(
-                            repo = repo,
-                            settings = settings,
-                            state = state,
-                            series = series,
-                            isActive = isScreenActive && pagerState.currentPage == page,
-                            onSkipNext = if (page < items.lastIndex) {
-                                { scope.launch { pagerState.animateScrollToPage(page + 1) } }
-                            } else null,
-                            onSkipPrevious = if (page > 0) {
-                                { scope.launch { pagerState.animateScrollToPage(page - 1) } }
-                            } else null,
-                            onOpenEpisodes = { onOpenSeries(series.id, 1) }
-                        )
                     }
                 }
             }
