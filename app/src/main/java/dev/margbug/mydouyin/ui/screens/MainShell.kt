@@ -355,21 +355,6 @@ fun MainShell(
                                                 .padding(top = 6.dp, start = 16.dp, end = 16.dp)
                                                 .height(46.dp)
                                         ) {
-                                            Box(
-                                                contentAlignment = Alignment.Center,
-                                                modifier = Modifier
-                                                    .size(26.dp)
-                                                    .clip(RoundedCornerShape(8.dp))
-                                                    .background(currentSource.brand)
-                                            ) {
-                                                Icon(
-                                                    imageVector = currentSource.icon,
-                                                    contentDescription = currentSource.title,
-                                                    tint = Color.White,
-                                                    modifier = Modifier.size(16.dp)
-                                                )
-                                            }
-                                            Spacer(Modifier.width(8.dp))
                                             Text(
                                                 text = currentSource.title,
                                                 color = c.label,

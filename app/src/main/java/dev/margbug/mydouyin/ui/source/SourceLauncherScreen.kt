@@ -24,7 +24,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.margbug.mydouyin.ui.cupertino.cupertinoPressScale
 import dev.margbug.mydouyin.ui.theme.LocalCupertinoColors
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun SourceLauncherScreen(
@@ -55,7 +61,18 @@ fun SourceLauncherScreen(
             modifier = Modifier.weight(1f).fillMaxWidth()
         ) {
             items(SourceId.entries, key = { it.name }) { source ->
-                SourceTile(source = source, onClick = { onOpen(source) })
+                SourceTile(
+                    source = source,
+                    onClick = {
+                        if (!navigating) {
+                            navigating = true
+                            scope.launch {
+                                delay(180)
+                                onOpen(source)
+                            }
+                        }
+                    }
+                )
             }
         }
     }
@@ -75,19 +92,21 @@ private fun SourceTile(source: SourceId, onClick: () -> Unit) {
             )
             .padding(vertical = 2.dp)
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(64.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .background(if (source.available) source.brand else Color(0xFFB4B4BA))
-        ) {
-            Icon(
-                imageVector = source.icon,
-                contentDescription = source.title,
-                tint = Color.White,
-                modifier = Modifier.size(30.dp)
-            )
+        Box(modifier = Modifier.size(64.dp)) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(if (source.available) source.brand else Color(0xFFB4B4BA))
+            ) {
+                Icon(
+                    imageVector = source.icon,
+                    contentDescription = source.title,
+                    tint = Color.White,
+                    modifier = Modifier.size(30.dp)
+                )
+            }
             if (source.available) {
                 Box(
                     modifier = Modifier

@@ -923,7 +923,7 @@ private fun DouyinVideoPage(
                                 .align(Alignment.CenterStart)
                                 .size(36.dp)
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.14f))
+                                .background(Color.Black.copy(alpha = 0.30f))
                                 .clickable(onClick = onClose)
                         ) {
                             Icon(
@@ -946,7 +946,7 @@ private fun DouyinVideoPage(
                                 .align(Alignment.CenterEnd)
                                 .size(36.dp)
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.14f))
+                                .background(Color.Black.copy(alpha = 0.30f))
                                 .clickable { menuExpanded = true }
                         ) {
                             Icon(
@@ -1169,7 +1169,7 @@ private fun DouyinVideoPage(
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.14f))
+                            .background(Color.Black.copy(alpha = 0.30f))
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null
@@ -1199,7 +1199,7 @@ private fun DouyinVideoPage(
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.14f))
+                            .background(Color.Black.copy(alpha = 0.30f))
                             .clickable { showComments = true }
                     ) {
                         Icon(
@@ -1223,7 +1223,7 @@ private fun DouyinVideoPage(
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.14f))
+                            .background(Color.Black.copy(alpha = 0.30f))
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null
@@ -1253,7 +1253,7 @@ private fun DouyinVideoPage(
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.14f))
+                            .background(Color.Black.copy(alpha = 0.30f))
                             .clickable {
                                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
