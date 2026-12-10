@@ -63,6 +63,8 @@ class DouyinSessionState {
     val liveGridState = LazyGridState()
 
     var selectedGridVideo by mutableStateOf<DyVideo?>(null)
+    var playerVideos by mutableStateOf<List<DyVideo>>(emptyList())
+    var playerIndex by mutableIntStateOf(0)
     var activeLiveRoom by mutableStateOf<DyVideo?>(null)
     val savedPositions = mutableMapOf<String, Long>()
 }

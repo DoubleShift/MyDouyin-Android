@@ -54,7 +54,7 @@ fun SlimProgressBar(
         label = "slimBarHeight"
     )
     val dotRadius by animateDpAsState(
-        targetValue = if (isDragging) 5.5.dp else 0.dp,
+        targetValue = if (isDragging) 5.5.dp else 3.dp,
         animationSpec = spring(dampingRatio = 0.70f, stiffness = Spring.StiffnessMedium),
         label = "slimBarDot"
     )

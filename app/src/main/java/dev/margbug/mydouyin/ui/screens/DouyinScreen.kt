@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
@@ -212,11 +213,18 @@ fun DouyinScreen(
     }
 
     state.selectedGridVideo?.let { video ->
+        val videos = state.playerVideos.ifEmpty { listOf(video) }
+        val start = state.playerIndex.coerceIn(0, videos.lastIndex)
         DouyinFullScreenSinglePlayer(
             repo = repo,
             settings = settings,
-            video = video,
-            onClose = { state.selectedGridVideo = null }
+            videos = videos,
+            startIndex = start,
+            onClose = {
+                state.selectedGridVideo = null
+                state.playerVideos = emptyList()
+                state.playerIndex = 0
+            }
         )
         return
     }
@@ -276,10 +284,14 @@ fun DouyinScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
-                            items(state.feedVideos, key = { it.id }) { video ->
+                            itemsIndexed(state.feedVideos, key = { _, video -> video.id }) { index, video ->
                                 DouyinFeedGridCard(
                                     item = video,
-                                    onClick = { state.selectedGridVideo = video }
+                                    onClick = {
+                                        state.playerVideos = state.feedVideos
+                                        state.playerIndex = index
+                                        state.selectedGridVideo = video
+                                    }
                                 )
                             }
                             item(span = { GridItemSpan(2) }) {
@@ -346,8 +358,15 @@ fun DouyinScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            items(state.picksVideos, key = { it.id }) { item ->
-                                DouyinVideoCard(item = item, onClick = { state.selectedGridVideo = item })
+                            itemsIndexed(state.picksVideos, key = { _, item -> item.id }) { index, item ->
+                                DouyinVideoCard(
+                                    item = item,
+                                    onClick = {
+                                        state.playerVideos = state.picksVideos
+                                        state.playerIndex = index
+                                        state.selectedGridVideo = item
+                                    }
+                                )
                             }
                             if (state.picksVideos.isNotEmpty()) {
                                 item {
@@ -604,9 +623,11 @@ private fun DouyinVideoPage(
     val widescreenMode = externalWidescreenMode ?: localWidescreenMode
     var showControls by remember(video.id) { mutableStateOf(true) }
     var menuExpanded by remember(video.id) { mutableStateOf(false) }
+    var topMenuExpanded by remember(video.id) { mutableStateOf(false) }
     var showComments by remember(video.id) { mutableStateOf(false) }
     var playError by remember(video.id) { mutableStateOf<String?>(null) }
     var localLiked by remember(video.id) { mutableStateOf(false) }
+    var localFollowed by remember(video.id) { mutableStateOf(false) }
 
     val boostSpeed = if (speed >= 2.0f) 3.0f else 2.0f
     val effectiveSpeed = if (longPressBoosting) boostSpeed else speed
@@ -947,7 +968,7 @@ private fun DouyinVideoPage(
                                 .size(36.dp)
                                 .clip(CircleShape)
                                 .background(Color.Black.copy(alpha = 0.30f))
-                                .clickable { menuExpanded = true }
+                                .clickable { topMenuExpanded = true }
                         ) {
                             Icon(
                                 imageVector = Icons.Default.MoreHoriz,
@@ -955,6 +976,46 @@ private fun DouyinVideoPage(
                                 tint = Color.White,
                                 modifier = Modifier.size(18.dp)
                             )
+                            DropdownMenu(
+                                expanded = topMenuExpanded,
+                                onDismissRequest = { topMenuExpanded = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text(if (showDanmaku) "关闭弹幕" else "开启弹幕") },
+                                    onClick = {
+                                        showDanmaku = !showDanmaku
+                                        topMenuExpanded = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("倍速 " + speed + "x") },
+                                    onClick = {
+                                        showSpeedPicker = true
+                                        topMenuExpanded = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("-10 秒") },
+                                    onClick = {
+                                        seekToMs = (posMs - 10_000L).coerceAtLeast(0L)
+                                        topMenuExpanded = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("+10 秒") },
+                                    onClick = {
+                                        seekToMs = (posMs + 10_000L).coerceAtMost(durMs.coerceAtLeast(0L))
+                                        topMenuExpanded = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("评论") },
+                                    onClick = {
+                                        showComments = true
+                                        topMenuExpanded = false
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -1005,53 +1066,113 @@ private fun DouyinVideoPage(
                         .padding(start = 14.dp, end = 14.dp, bottom = bottomDockClearance, top = 36.dp)
                 ) {
                     if (!widescreenMode) {
-                        if ((isWidescreenVideo || widescreenMode) && !video.isAlbum) {
-                            SoftLightSurface(
-                                shape = CircleShape,
-                                onDarkMedia = true,
-                                blurRadius = 22.dp,
-                                modifier = Modifier.clickable { setWidescreen(true) }
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(24.dp))
+                                .background(Color(0xF20F0F12))
+                                .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(24.dp))
+                                .padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
+                                AsyncImage(
+                                    model = CoreManager.imageUrl("dy", video.avatar),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .clip(CircleShape)
+                                        .border(1.5.dp, c.accent, CircleShape)
+                                )
+                                Text(
+                                    text = "@${video.author}",
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Spacer(Modifier.width(2.dp))
                                 Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .background(if (localFollowed) Color.White.copy(alpha = 0.14f) else c.accent)
+                                        .clickable { localFollowed = !localFollowed }
+                                        .padding(horizontal = 14.dp, vertical = 5.dp)
                                 ) {
-                                    Icon(Icons.Default.Fullscreen, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
-                                    Text("全屏观看", color = Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                                    Text(
+                                        text = if (localFollowed) "已关注" else "+ 关注",
+                                        color = Color.White,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
                                 }
                             }
-                        }
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            AsyncImage(
-                                model = CoreManager.imageUrl("dy", video.avatar),
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .size(28.dp)
-                                    .clip(CircleShape)
-                                    .border(1.dp, Color.White.copy(alpha = 0.85f), CircleShape)
-                            )
-                            Text(
-                                text = "@${video.author}",
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold,
-                                style = MaterialTheme.typography.titleMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        if (video.desc.isNotBlank()) {
-                            Text(
-                                text = video.desc,
-                                color = Color.White.copy(alpha = 0.90f),
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.bodySmall
-                            )
+                            if (video.desc.isNotBlank()) {
+                                Text(
+                                    text = video.desc,
+                                    color = Color.White.copy(alpha = 0.90f),
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .size(32.dp)
+                                        .clip(CircleShape)
+                                        .background(Color.White.copy(alpha = 0.14f))
+                                        .clickable { isPlaying = !isPlaying }
+                                ) {
+                                    Icon(
+                                        imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                        contentDescription = if (isPlaying) "暂停" else "播放",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                                Text(
+                                    text = formatDuration(posMs),
+                                    color = Color.White.copy(alpha = 0.8f),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                SlimProgressBar(
+                                    posMs = posMs,
+                                    durMs = durMs,
+                                    accentColor = c.accent,
+                                    onSeek = { seekToMs = it },
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(
+                                    text = formatDuration(durMs),
+                                    color = Color.White.copy(alpha = 0.8f),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .size(30.dp)
+                                        .clickable { setWidescreen(true) }
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Fullscreen,
+                                        contentDescription = "全屏",
+                                        tint = Color.White.copy(alpha = 0.8f),
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
                         }
                     }
 
@@ -1129,6 +1250,7 @@ private fun DouyinVideoPage(
                         }
                     }
 
+                    if (widescreenMode) {
                     CompactPlayerDock(
                         isPlaying = isPlaying,
                         onTogglePlay = { isPlaying = !isPlaying },
@@ -1149,6 +1271,7 @@ private fun DouyinVideoPage(
                         },
                         compact = widescreenMode
                     )
+                    }
                 }
             }
         }
@@ -1353,21 +1476,32 @@ private fun DouyinVideoCard(
 private fun DouyinFullScreenSinglePlayer(
     repo: CoreRepository,
     settings: AppSettings,
-    video: DyVideo,
+    videos: List<DyVideo>,
+    startIndex: Int,
     onClose: () -> Unit
 ) {
-    var widescreenActive by remember { mutableStateOf(false) }
+    if (videos.isEmpty()) return
+    val pagerState = rememberPagerState(
+        initialPage = startIndex.coerceIn(0, videos.lastIndex),
+        pageCount = { videos.size }
+    )
     BackHandler { onClose() }
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-        DouyinVideoPage(
-            repo = repo,
-            settings = settings,
-            video = video,
-            isActive = true,
-            showActionRail = true,
-            onClose = onClose,
-            onWidescreenChange = { widescreenActive = it }
-        )
+        VerticalPager(
+            state = pagerState,
+            beyondViewportPageCount = 1,
+            modifier = Modifier.fillMaxSize()
+        ) { page ->
+            val video = videos[page]
+            DouyinVideoPage(
+                repo = repo,
+                settings = settings,
+                video = video,
+                isActive = pagerState.currentPage == page,
+                showActionRail = true,
+                onClose = onClose
+            )
+        }
     }
 }
 
