@@ -364,6 +364,7 @@ fun BiliVideoCard(
         badge = "B站",
         badgeColor = Color(0xFF00A8E8),
         meta = "▶ " + formatCount(video.view),
+        aspectRatio = 16f / 9f,
         onClick = onClick
     )
 }

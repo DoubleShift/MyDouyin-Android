@@ -44,6 +44,7 @@ fun PreviewVideoCard(
     badgeColor: Color,
     meta: String? = null,
     cornerRadius: Int = 14,
+    aspectRatio: Float = 0.75f,
     onClick: () -> Unit
 ) {
     val c = LocalCupertinoColors.current
@@ -53,7 +54,7 @@ fun PreviewVideoCard(
             .clip(RoundedCornerShape(cornerRadius.dp))
             .background(c.cardBackground)
             .clickable(onClick = onClick)
-            .aspectRatio(0.75f)
+            .aspectRatio(aspectRatio)
     ) {
         AsyncImage(
             model = cover,

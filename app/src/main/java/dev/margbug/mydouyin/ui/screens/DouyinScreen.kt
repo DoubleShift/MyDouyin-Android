@@ -2,6 +2,7 @@ package dev.margbug.mydouyin.ui.screens
 
 import android.app.Activity
 import android.content.Intent
+import android.content.res.Configuration
 import android.content.pm.ActivityInfo
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -47,6 +48,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
@@ -95,6 +97,15 @@ fun DouyinScreen(
 ) {
     val c = LocalCupertinoColors.current
     val scope = rememberCoroutineScope()
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val orientedFeed = remember(state.feedVideos, isLandscape) {
+        val filtered = state.feedVideos.filter { video ->
+            val landscape = video.width > 0 && video.height > 0 && video.width > video.height
+            landscape == isLandscape
+        }
+        filtered.ifEmpty { state.feedVideos }
+    }
     var widescreenActive by remember { mutableStateOf(false) }
 
     fun loadMoreFeed(reset: Boolean = false) {
@@ -277,18 +288,18 @@ fun DouyinScreen(
                         }
                     } else {
                         LazyVerticalGrid(
-                            columns = GridCells.Fixed(2),
+                            columns = GridCells.Fixed(if (isLandscape) 3 else 2),
                             state = rememberLazyGridState(),
                             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = floatingBottomPad),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
-                            itemsIndexed(state.feedVideos, key = { _, video -> video.id }) { index, video ->
+                            itemsIndexed(orientedFeed, key = { _, video -> video.id }) { index, video ->
                                 DouyinFeedGridCard(
                                     item = video,
                                     onClick = {
-                                        state.playerVideos = state.feedVideos
+                                        state.playerVideos = orientedFeed
                                         state.playerIndex = index
                                         state.selectedGridVideo = video
                                     }
@@ -1452,6 +1463,7 @@ private fun DouyinFeedGridCard(
         badge = if (item.isLive) "直播" else "抖音",
         badgeColor = if (item.isLive) Color(0xFFFF453A) else Color(0xFFFF2D55),
         meta = if (item.likes > 0) "♥ " + formatCount(item.likes.toLong()) else null,
+        aspectRatio = if (item.width > 0 && item.height > 0 && item.width > item.height) 16f / 9f else 0.75f,
         onClick = onClick
     )
 }
@@ -1468,6 +1480,7 @@ private fun DouyinVideoCard(
         author = "@" + item.author,
         badge = badge ?: if (item.isLive) "直播" else "抖音",
         badgeColor = if (item.isLive) Color(0xFFFF453A) else Color(0xFFFF2D55),
+        aspectRatio = if (item.width > 0 && item.height > 0 && item.width > item.height) 16f / 9f else 0.75f,
         onClick = onClick
     )
 }
