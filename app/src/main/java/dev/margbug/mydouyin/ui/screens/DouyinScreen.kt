@@ -238,70 +238,19 @@ fun DouyinScreen(
     Box(modifier = modifier.fillMaxSize()) {
         when (state.activeTab) {
             DouyinSubTab.RECOMMEND -> {
-                Column(modifier = Modifier.fillMaxSize().background(c.background).padding(top = gridTopPad)) {
-                    PreviewChipRow(
-                        labels = DouyinSubTab.entries.map { it.label },
-                        selectedIndex = state.activeTab.ordinal,
-                        onSelect = { state.activeTab = DouyinSubTab.entries[it] }
+                Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+                    DouyinFeedPager(
+                        repo = repo,
+                        settings = settings,
+                        state = state,
+                        isScreenActive = isScreenActive,
+                        onNeedMore = { loadMoreFeed(reset = false) },
+                        onRefresh = {
+                            state.feedVideos = emptyList()
+                            loadMoreFeed(reset = true)
+                        },
+                        onWidescreenChange = { ws -> widescreenActive = ws }
                     )
-                    Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                    if (state.feedVideos.isEmpty() && state.feedLoading) {
-                        CircularProgressIndicator(color = c.accent, modifier = Modifier.align(Alignment.Center))
-                    } else if (state.feedVideos.isEmpty()) {
-                        Column(
-                            modifier = Modifier.align(Alignment.Center),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = state.feedError ?: "下拉加载更多推荐视频",
-                                color = c.secondaryLabel,
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.padding(16.dp)
-                            )
-                            Button(
-                                onClick = {
-                                    state.feedVideos = emptyList()
-                                    loadMoreFeed(reset = true)
-                                },
-                                shape = RoundedCornerShape(16.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = c.accent)
-                            ) { Text("加载推荐视频") }
-                        }
-                    } else {
-                        LazyVerticalGrid(
-                            columns = GridCells.Fixed(2),
-                            state = rememberLazyGridState(),
-                            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = floatingBottomPad),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.fillMaxSize()
-                        ) {
-                            items(state.feedVideos, key = { it.id }) { video ->
-                                DouyinFeedGridCard(
-                                    item = video,
-                                    onClick = { state.selectedGridVideo = video }
-                                )
-                            }
-                            item(span = { GridItemSpan(2) }) {
-                                LaunchedEffect(state.feedVideos.size) {
-                                    if (!state.feedLoading) loadMoreFeed(reset = false)
-                                }
-                                Box(
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    if (state.feedLoading) {
-                                        CircularProgressIndicator(
-                                            color = c.accent,
-                                            modifier = Modifier.size(24.dp),
-                                            strokeWidth = 2.dp
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    }
                 }
             }
             DouyinSubTab.PICKS -> {
@@ -1264,22 +1213,6 @@ private fun DouyinVideoPage(
             onDismiss = { showComments = false }
         )
     }
-}
-
-@Composable
-private fun DouyinFeedGridCard(
-    item: DyVideo,
-    onClick: () -> Unit
-) {
-    PreviewVideoCard(
-        cover = CoreManager.imageUrl("dy", item.cover.ifBlank { item.poster }),
-        title = item.desc.ifBlank { item.author },
-        author = "@" + item.author,
-        badge = if (item.isLive) "直播" else "抖音",
-        badgeColor = if (item.isLive) Color(0xFFFF453A) else Color(0xFFFF2D55),
-        meta = if (item.likes > 0) "♥ " + formatCount(item.likes.toLong()) else null,
-        onClick = onClick
-    )
 }
 
 @Composable
