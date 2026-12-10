@@ -180,11 +180,12 @@ fun SearchScreen(
                 if (state.hotDy.isNotEmpty()) {
                     item {
                         Text(
-                            text = "🔥 热搜榜",
-                            style = MaterialTheme.typography.labelLarge,
+                            text = "热搜榜",
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = c.secondaryLabel,
-                            modifier = Modifier.padding(bottom = 6.dp)
+                            letterSpacing = 0.8.sp,
+                            color = c.tertiaryLabel,
+                            modifier = Modifier.padding(top = 10.dp, bottom = 8.dp)
                         )
                     }
                     state.hotDy.forEachIndexed { i, word ->
@@ -196,7 +197,7 @@ fun SearchScreen(
                                     .fillMaxWidth()
                                     .cupertinoPressScale()
                                     .clickable { performSearch(word) }
-                                    .padding(vertical = 6.dp)
+                                    .padding(vertical = 11.dp)
                             ) {
                                 Text(
                                     text = "${i + 1}",
@@ -236,11 +237,12 @@ fun SearchScreen(
                     item {
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            text = "🕐 搜索历史",
-                            style = MaterialTheme.typography.labelLarge,
+                            text = "搜索历史",
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = c.secondaryLabel,
-                            modifier = Modifier.padding(bottom = 6.dp)
+                            letterSpacing = 0.8.sp,
+                            color = c.tertiaryLabel,
+                            modifier = Modifier.padding(top = 10.dp, bottom = 8.dp)
                         )
                     }
                     state.searchHistory.forEachIndexed { i, word ->
@@ -252,7 +254,7 @@ fun SearchScreen(
                                     .fillMaxWidth()
                                     .cupertinoPressScale()
                                     .clickable { performSearch(word) }
-                                    .padding(vertical = 6.dp)
+                                    .padding(vertical = 11.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.History,

@@ -270,8 +270,9 @@ private fun HistoryCard(item: HubHistoryItem, onClick: () -> Unit) {
                 color = c.label
             )
             val epLabel = if (item.ep > 0) " · 第" + item.ep + "集" else ""
+            val who = item.author.ifBlank { srcLabel }
             Text(
-                text = srcLabel + epLabel + " · " + formatRelativeDate(item.at),
+                text = who + epLabel + " · " + formatRelativeDate(item.at),
                 fontSize = 12.sp,
                 color = c.tertiaryLabel
             )
