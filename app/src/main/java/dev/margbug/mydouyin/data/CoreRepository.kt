@@ -132,85 +132,6 @@ class CoreRepository {
     suspend fun dySaveCookies(cookieString: String): DySelfResponse =
         post("/api/dy/cookies", """{"cookieString":${json.encodeToString(cookieString)}}""")
 
-    // --- Hongguo ---
-    suspend fun hgDiscover(channel: String = "", cursor: String = ""): HgDiscoverResponse =
-        get("/api/hg/discover?channel=${enc(channel)}&cursor=${enc(cursor)}")
-
-    suspend fun hgRank(content: String = "", board: String = "", cursor: String = ""): HgRankResponse =
-        get("/api/hg/rank?content=${enc(content)}&board=${enc(board)}&cursor=${enc(cursor)}")
-
-    suspend fun hgSearch(q: String, cursor: String = ""): HgDiscoverResponse =
-        get("/api/hg/search?q=${enc(q)}&cursor=${enc(cursor)}")
-
-    suspend fun hgHot(): HgHotResponse = get("/api/hg/hot")
-
-    suspend fun hgSeries(id: String): HgSeriesDetailResponse =
-        get("/api/hg/series?id=${enc(id)}")
-
-    suspend fun hgPlay(episodeId: String, quality: String = ""): StreamPlayResponse =
-        post("/api/hg/play", """{"episodeId":${json.encodeToString(episodeId)},"quality":${json.encodeToString(quality)}}""")
-
-    suspend fun hgComments(seriesId: String, episodeId: String = "", cursor: String = ""): CommentsResponse =
-        get("/api/hg/comments?seriesId=${enc(seriesId)}&episodeId=${enc(episodeId)}&cursor=${enc(cursor)}")
-
-    suspend fun hgDanmaku(seriesId: String, episodeId: String, startMs: Long = 0, cursor: String = ""): DanmakuResponse =
-        get("/api/hg/danmaku?seriesId=${enc(seriesId)}&episodeId=${enc(episodeId)}&startMs=$startMs&cursor=${enc(cursor)}")
-
-    // --- Bilibili ---
-    suspend fun biliPartitions(): BiliPartitionsResponse = get("/api/bili/partitions")
-
-    suspend fun biliRecommend(idx: Int = 1): List<BiliVideo> =
-        get<BiliVideoListResponse>("/api/bili/recommend?idx=$idx").items
-
-    suspend fun biliRegion(tid: Int, page: Int = 1): BiliVideoListResponse =
-        get("/api/bili/region?tid=$tid&page=$page")
-
-    suspend fun biliPopular(page: Int = 1): BiliVideoListResponse =
-        get("/api/bili/popular?page=$page")
-
-    suspend fun biliRanking(rid: Int = 0): List<BiliVideo> =
-        get<BiliVideoListResponse>("/api/bili/ranking?rid=$rid").items
-
-    suspend fun biliSearch(q: String, page: Int = 1): BiliVideoListResponse =
-        get("/api/bili/search?q=${enc(q)}&page=$page")
-
-    suspend fun biliHot(): List<BiliHotWord> = get<BiliHotResponse>("/api/bili/hot").items
-
-    suspend fun biliDetail(bvid: String): BiliDetailResponse =
-        get("/api/bili/detail?bvid=${enc(bvid)}")
-
-    suspend fun biliPlay(bvid: String, cid: Long, qn: Int = 80): BiliPlayResponse =
-        post("/api/bili/play", """{"bvid":${json.encodeToString(bvid)},"cid":$cid,"qn":$qn}""")
-
-    suspend fun biliDanmaku(cid: Long, durationMs: Long): List<DanmakuItem> =
-        get<DanmakuResponse>("/api/bili/danmaku?cid=$cid&durationMs=$durationMs").items
-
-    suspend fun biliComments(aid: Long, offset: String = "", sort: Int = 0): CommentsResponse =
-        get("/api/bili/comments?aid=$aid&offset=${enc(offset)}&sort=$sort")
-
-    suspend fun biliReplies(aid: Long, rpid: Long, page: Int = 1): CommentsResponse =
-        get("/api/bili/replies?aid=$aid&rpid=$rpid&page=$page")
-
-    suspend fun biliAuthStatus(): BiliAuthStatusResponse = get("/api/bili/auth/status")
-
-    suspend fun biliAuthQr(): BiliQrResponse = post("/api/bili/auth/qr")
-
-    suspend fun biliAuthPoll(key: String): BiliQrPollResponse =
-        get("/api/bili/auth/poll?key=${enc(key)}")
-
-    suspend fun biliLogout() {
-        post<Map<String, Boolean>>("/api/bili/auth/logout")
-    }
-
-    suspend fun biliInteract(action: String, bvid: String, like: Boolean = true): BiliInteractResponse =
-        post("/api/bili/interact", """{"action":${json.encodeToString(action)},"bvid":${json.encodeToString(bvid)},"like":$like}""")
-
-    suspend fun biliLiveRecommend(page: Int = 1): BiliLiveListResponse =
-        get("/api/bili/live/recommend?page=$page")
-
-    suspend fun biliLivePlay(roomId: Long, qn: Int = 0): BiliLivePlayResponse =
-        post("/api/bili/live/play", """{"roomId":$roomId,"qn":$qn}""")
-
     // --- Hub ---
     suspend fun hubHistory(): List<HubHistoryItem> =
         get<HubHistoryResponse>("/api/hub/history").items
@@ -225,6 +146,6 @@ class CoreRepository {
         delete<Map<String, Boolean>>("/api/hub/history")
     }
 
-    suspend fun hubSearch(q: String, sources: String = "douyin,hongguo,bili"): HubSearchResponse =
+    suspend fun hubSearch(q: String, sources: String = "douyin"): HubSearchResponse =
         get("/api/hub/search?q=${enc(q)}&sources=${enc(sources)}")
 }

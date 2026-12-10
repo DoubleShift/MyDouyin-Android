@@ -214,16 +214,8 @@ fun HistoryScreen(
 @Composable
 private fun HistoryCard(item: HubHistoryItem, onClick: () -> Unit) {
     val c = LocalCupertinoColors.current
-    val imgSrc = when (item.src) {
-        "hongguo" -> "hg"
-        "bili" -> "bili"
-        else -> "dy"
-    }
-    val srcLabel = when (item.src) {
-        "hongguo" -> "红果"
-        "bili" -> "B站"
-        else -> "抖音"
-    }
+    val imgSrc = "dy"
+    val srcLabel = "抖音"
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier

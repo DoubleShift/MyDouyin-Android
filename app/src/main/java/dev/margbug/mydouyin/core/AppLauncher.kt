@@ -12,18 +12,10 @@ import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
 object AppLauncher {
-    private val BILI_PACKAGES = listOf(
-        "tv.danmaku.bili",
-        "com.bilibili.app.in",
-        "com.bilibili.app.blue"
-    )
-
     private val DOUYIN_PACKAGES = listOf(
         "com.ss.android.ugc.aweme",
         "com.ss.android.ugc.aweme.lite"
     )
-
-    private const val HONGGUO_PACKAGE = "com.phoenix.read"
 
     fun isInstalled(context: Context, pkg: String): Boolean {
         return runCatching {
@@ -32,44 +24,8 @@ object AppLauncher {
         }.getOrDefault(false)
     }
 
-    fun findInstalledBiliPackage(context: Context): String? =
-        BILI_PACKAGES.firstOrNull { isInstalled(context, it) }
-
     fun findInstalledDouyinPackage(context: Context): String? =
         DOUYIN_PACKAGES.firstOrNull { isInstalled(context, it) }
-
-    fun findInstalledHongguoPackage(context: Context): String? =
-        HONGGUO_PACKAGE.takeIf { isInstalled(context, it) }
-
-    /**
-     * Opens the official Bilibili Android app directly to the QR login confirmation page.
-     * Returns true if an activity was launched.
-     */
-    fun launchBiliQrAuth(context: Context, qrUrl: String): Boolean {
-        if (qrUrl.isBlank()) return false
-        val encoded = URLEncoder.encode(qrUrl, StandardCharsets.UTF_8.name())
-        val pkg = findInstalledBiliPackage(context)
-        val deepLink = Uri.parse("bilibili://browser/?url=$encoded")
-        val intent = Intent(Intent.ACTION_VIEW, deepLink).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            if (pkg != null) setPackage(pkg)
-        }
-        val launched = runCatching {
-            context.startActivity(intent)
-            true
-        }.getOrDefault(false)
-        if (launched) return true
-
-        // Fallback to raw passport URL
-        return runCatching {
-            val fallback = Intent(Intent.ACTION_VIEW, Uri.parse(qrUrl)).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                if (pkg != null) setPackage(pkg)
-            }
-            context.startActivity(fallback)
-            true
-        }.getOrDefault(false)
-    }
 
     /**
      * Opens the official Douyin app's QR scanner (or launches the Douyin app if scanner URI is blocked).
@@ -91,13 +47,6 @@ object AppLauncher {
             }
         }
         return false
-    }
-
-    fun launchHongguoApp(context: Context): Boolean {
-        val pkg = findInstalledHongguoPackage(context) ?: return false
-        val launch = context.packageManager.getLaunchIntentForPackage(pkg) ?: return false
-        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        return runCatching { context.startActivity(launch); true }.getOrDefault(false)
     }
 
     /**

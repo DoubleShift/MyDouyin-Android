@@ -12,18 +12,10 @@ import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
 @Serializable
-private data class HgStartResult(
-    val port: Int = 0,
-    val token: String = "",
-    val error: String? = null
-)
-
-@Serializable
 private data class RustStartResult(
     val port: Int = 0,
     val token: String = "",
     val engine: String = "rust",
-    val hgReady: Boolean = false,
     val error: String? = null
 )
 
@@ -33,8 +25,7 @@ sealed interface CoreState {
         val baseUrl: String,
         val port: Int,
         val token: String,
-        val engine: String,
-        val hgReady: Boolean
+        val engine: String
     ) : CoreState
 
     data class Error(val message: String) : CoreState
@@ -47,9 +38,6 @@ object CoreManager {
 
     @Volatile
     private var rustStarted = false
-
-    @Volatile
-    private var hgStarted = false
 
     suspend fun ensureStarted(context: Context): CoreState {
         val current = _state.value
@@ -64,20 +52,7 @@ object CoreManager {
                     val files = context.filesDir.absolutePath
                     val cache = context.cacheDir.absolutePath
 
-                    // Boot slim Hongguo Go bridge first (non-fatal if it fails so Douyin/Bili still run).
-                    var hgPort = 0
-                    var hgToken = ""
-                    runCatching {
-                        val hgRaw = HgBridge.nativeStart(files, cache)
-                        val hgParsed = json.decodeFromString<HgStartResult>(hgRaw)
-                        if (hgParsed.error.isNullOrBlank() && hgParsed.port > 0 && hgParsed.token.isNotBlank()) {
-                            hgPort = hgParsed.port
-                            hgToken = hgParsed.token
-                            hgStarted = true
-                        }
-                    }
-
-                    val rustRaw = RustCoreBridge.nativeStart(files, cache, hgPort, hgToken)
+                    val rustRaw = RustCoreBridge.nativeStart(files, cache)
                     val parsed = json.decodeFromString<RustStartResult>(rustRaw)
                     if (!parsed.error.isNullOrBlank() || parsed.port <= 0 || parsed.token.isBlank()) {
                         val errState = CoreState.Error(parsed.error ?: "Rust core returned invalid port/token")
@@ -89,8 +64,7 @@ object CoreManager {
                         baseUrl = "http://127.0.0.1:${parsed.port}",
                         port = parsed.port,
                         token = parsed.token,
-                        engine = "Rust + Hongguo Bridge",
-                        hgReady = parsed.hgReady
+                        engine = "Rust"
                     )
                     _state.value = ready
                     ready
@@ -115,10 +89,6 @@ object CoreManager {
         if (rustStarted) {
             runCatching { RustCoreBridge.nativeStop() }
             rustStarted = false
-        }
-        if (hgStarted) {
-            runCatching { HgBridge.nativeStop() }
-            hgStarted = false
         }
         _state.value = CoreState.Initializing
     }

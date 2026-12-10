@@ -28,7 +28,6 @@ import dev.margbug.mydouyin.data.AppSettings
 import dev.margbug.mydouyin.data.CoreRepository
 import dev.margbug.mydouyin.data.SettingsStore
 import dev.margbug.mydouyin.data.ThemeMode
-import dev.margbug.mydouyin.data.model.BiliAccount
 import dev.margbug.mydouyin.data.model.DyUser
 import dev.margbug.mydouyin.ui.cupertino.CupertinoGroupedSection
 import dev.margbug.mydouyin.ui.cupertino.CupertinoListRow
@@ -51,13 +50,8 @@ fun SettingsScreen(
 
     var dyLoggedIn by remember { mutableStateOf(false) }
     var dyUser by remember { mutableStateOf<DyUser?>(null) }
-    var biliLoggedIn by remember { mutableStateOf(false) }
-    var biliAcc by remember { mutableStateOf<BiliAccount?>(null) }
-    var showBiliQr by remember { mutableStateOf(false) }
 
     val dyAppInstalled = remember { AppLauncher.findInstalledDouyinPackage(context) != null }
-    val biliAppInstalled = remember { AppLauncher.findInstalledBiliPackage(context) != null }
-    val hgAppInstalled = remember { AppLauncher.findInstalledHongguoPackage(context) != null }
 
     var hasNotifPermission by remember {
         mutableStateOf(
@@ -76,10 +70,6 @@ fun SettingsScreen(
             runCatching { repo.dySelf() }.onSuccess {
                 dyLoggedIn = it.loggedIn
                 dyUser = it.user
-            }
-            runCatching { repo.biliAuthStatus() }.onSuccess {
-                biliLoggedIn = it.loggedIn
-                biliAcc = it.account
             }
         }
     }
@@ -107,7 +97,7 @@ fun SettingsScreen(
 
         CupertinoGroupedSection(
             header = "账号",
-            footer = "若手机已安装哔哩哔哩或抖音客户端，点击登录可直接拉起官方客户端完成快捷授权。"
+            footer = "若手机已安装抖音客户端，点击登录可直接拉起官方客户端完成快捷授权。"
         ) {
             CupertinoListRow(
                 title = "抖音账号",
@@ -122,45 +112,9 @@ fun SettingsScreen(
                 icon = Icons.Default.MusicNote,
                 iconBgColor = c.systemRed,
                 showChevron = true,
+                showDivider = false,
                 onClick = onOpenDouyinLogin
             )
-            CupertinoListRow(
-                title = "哔哩哔哩账号",
-                subtitle = if (biliLoggedIn) {
-                    "已登录：${biliAcc?.name ?: ""} (Lv${biliAcc?.level ?: 0})"
-                } else if (biliAppInstalled) {
-                    "未登录 · 检测到 B 站 App，支持一键拉起授权"
-                } else {
-                    "未登录 · 支持扫码登录"
-                },
-                value = if (biliLoggedIn) "退出" else "登录",
-                icon = Icons.Default.Tv,
-                iconBgColor = c.systemBlue,
-                showChevron = !biliLoggedIn,
-                showDivider = hgAppInstalled,
-                onClick = {
-                    if (biliLoggedIn) {
-                        scope.launch {
-                            runCatching { repo.biliLogout() }
-                            refreshAccounts()
-                        }
-                    } else {
-                        showBiliQr = true
-                    }
-                }
-            )
-            if (hgAppInstalled) {
-                CupertinoListRow(
-                    title = "红果短剧 App",
-                    subtitle = "已检测到本机红果客户端 · 当前内置免登录直连协议",
-                    value = "打开",
-                    icon = Icons.Default.Movie,
-                    iconBgColor = c.systemOrange,
-                    showChevron = true,
-                    showDivider = false,
-                    onClick = { AppLauncher.launchHongguoApp(context) }
-                )
-            }
         }
 
         CupertinoGroupedSection(header = "外观") {
@@ -289,22 +243,6 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-            HorizontalDivider(thickness = 0.5.dp, color = c.separator, modifier = Modifier.padding(start = 16.dp))
-            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("B站默认清晰度", style = MaterialTheme.typography.bodyMedium, color = c.label, fontWeight = FontWeight.Medium)
-                val qnOptions = remember { listOf(32 to "480P", 64 to "720P", 80 to "1080P", 112 to "1080P+") }
-                val qnIdx = qnOptions.indexOfFirst { it.first == settings.biliPreferredQn }.coerceAtLeast(2)
-                LiquidGlassSegmentedControl(
-                    items = qnOptions,
-                    selectedIndex = qnIdx,
-                    labelOf = { it.second },
-                    onSelect = { idx ->
-                        settingsStore.update { it.copy(biliPreferredQn = qnOptions[idx].first) }
-                    },
-                    height = 36.dp,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
         }
 
         CupertinoGroupedSection(header = "数据") {
@@ -352,10 +290,6 @@ fun SettingsScreen(
                 is CoreState.Error -> "异常：${s.message}"
                 is CoreState.Initializing -> "正在启动..."
             }
-            val hgStr = when (val s = coreState) {
-                is CoreState.Ready -> if (s.hgReady) "已连接（CENC AES-128-CTR 流式解密就绪）" else "未连接"
-                else -> "等待中"
-            }
             val versionLabel = remember {
                 runCatching {
                     val info = context.packageManager.getPackageInfo(context.packageName, 0)
@@ -367,13 +301,8 @@ fun SettingsScreen(
                 title = "核心引擎",
                 subtitle = statusStr,
                 icon = Icons.Default.Memory,
-                iconBgColor = c.systemGreen
-            )
-            CupertinoListRow(
-                title = "红果协议桥接",
-                subtitle = hgStr,
-                icon = Icons.Default.Security,
-                iconBgColor = c.systemPurple
+                iconBgColor = c.systemGreen,
+                showDivider = false
             )
             CupertinoListRow(
                 title = "应用版本",
@@ -385,16 +314,5 @@ fun SettingsScreen(
         }
 
         Spacer(Modifier.navigationBarsPadding().height(104.dp))
-    }
-
-    if (showBiliQr) {
-        BiliQrLoginDialog(
-            repo = repo,
-            onSuccess = {
-                showBiliQr = false
-                refreshAccounts()
-            },
-            onDismiss = { showBiliQr = false }
-        )
     }
 }

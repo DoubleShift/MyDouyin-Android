@@ -1313,6 +1313,7 @@ private fun DouyinFullScreenSinglePlayer(
             settings = settings,
             video = video,
             isActive = true,
+            hasFloatingBottomBar = true,
             onWidescreenChange = { widescreenActive = it }
         )
         if (!widescreenActive) {

@@ -19,7 +19,6 @@ data class AppSettings(
     val danmakuSpeed: Float = 1.0f,
     val danmakuFontScale: Float = 1.0f,
     val danmakuAreaRatio: Float = 0.65f,
-    val biliPreferredQn: Int = 80,
     val backgroundPlayEnabled: Boolean = true,
     val liquidGlassEnabled: Boolean = true
 )
@@ -41,7 +40,6 @@ class SettingsStore(context: Context) {
             danmakuSpeed = prefs.getFloat("danmaku_speed", 1.0f),
             danmakuFontScale = prefs.getFloat("danmaku_font_scale", 1.0f),
             danmakuAreaRatio = prefs.getFloat("danmaku_area_ratio", 0.65f),
-            biliPreferredQn = prefs.getInt("bili_qn", 80),
             backgroundPlayEnabled = prefs.getBoolean("background_play_enabled", true),
             liquidGlassEnabled = prefs.getBoolean("liquid_glass_enabled", true)
         )
@@ -58,7 +56,6 @@ class SettingsStore(context: Context) {
             .putFloat("danmaku_speed", next.danmakuSpeed)
             .putFloat("danmaku_font_scale", next.danmakuFontScale)
             .putFloat("danmaku_area_ratio", next.danmakuAreaRatio)
-            .putInt("bili_qn", next.biliPreferredQn)
             .putBoolean("background_play_enabled", next.backgroundPlayEnabled)
             .putBoolean("liquid_glass_enabled", next.liquidGlassEnabled)
             .apply()

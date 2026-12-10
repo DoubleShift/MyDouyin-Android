@@ -7,9 +7,7 @@ object RustCoreBridge {
 
     external fun nativeStart(
         filesDir: String,
-        cacheDir: String,
-        hgPort: Int,
-        hgToken: String
+        cacheDir: String
     ): String
 
     external fun nativeStop()

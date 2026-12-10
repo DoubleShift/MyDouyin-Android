@@ -13,8 +13,6 @@ mod android {
         _class: JClass,
         files_dir: JString,
         cache_dir: JString,
-        hg_port: jint,
-        hg_token: JString,
     ) -> jstring {
         let f_dir: String = env
             .get_string(&files_dir)
@@ -24,23 +22,17 @@ mod android {
             .get_string(&cache_dir)
             .map(|s| s.into())
             .unwrap_or_default();
-        let h_tok: String = env
-            .get_string(&hg_token)
-            .map(|s| s.into())
-            .unwrap_or_default();
 
-        let payload = match server::start(&f_dir, &c_dir, hg_port, &h_tok) {
-            Ok((port, token, hg_ready)) => json!({
+        let payload = match server::start(&f_dir, &c_dir) {
+            Ok((port, token)) => json!({
                 "port": port,
                 "token": token,
                 "engine": "rust",
-                "hgReady": hg_ready,
             }),
             Err(e) => json!({
                 "port": 0,
                 "token": "",
                 "engine": "rust",
-                "hgReady": false,
                 "error": e,
             }),
         };

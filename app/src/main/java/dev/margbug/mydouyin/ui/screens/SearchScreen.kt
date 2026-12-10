@@ -33,9 +33,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import dev.margbug.mydouyin.core.CoreManager
 import dev.margbug.mydouyin.data.CoreRepository
-import dev.margbug.mydouyin.data.model.BiliVideo
 import dev.margbug.mydouyin.data.model.DyVideo
-import dev.margbug.mydouyin.data.model.HgSeries
 import dev.margbug.mydouyin.ui.cupertino.CupertinoGroupedSection
 import dev.margbug.mydouyin.ui.cupertino.cupertinoPressScale
 import dev.margbug.mydouyin.ui.components.formatCount
@@ -48,15 +46,13 @@ fun SearchScreen(
     repo: CoreRepository,
     state: SearchSessionState,
     onBack: () -> Unit,
-    onOpenDouyinVideo: (DyVideo) -> Unit,
-    onOpenHongguoSeries: (String, Int) -> Unit,
-    onOpenBiliVideo: (String, Long) -> Unit
+    onOpenDouyinVideo: (DyVideo) -> Unit
 ) {
     val c = LocalCupertinoColors.current
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val sourceTabs = remember { listOf("all" to "全部", "douyin" to "抖音", "hongguo" to "红果", "bili" to "B站") }
+    val sourceTabs = remember { listOf("all" to "全部", "douyin" to "抖音") }
 
     fun performSearch(q: String) {
         val trimmed = q.trim()
@@ -65,8 +61,7 @@ fun SearchScreen(
         keyboardController?.hide()
         state.query = trimmed
         state.searchHistory = (listOf(trimmed) + state.searchHistory.filter { it != trimmed }).take(8)
-        val srcKey = sourceTabs[state.selectedIdx].first
-        val sources = if (srcKey == "all") "douyin,hongguo,bili" else srcKey
+        val sources = "douyin"
         scope.launch {
             state.loading = true
             runCatching { repo.hubSearch(trimmed, sources) }
@@ -84,9 +79,6 @@ fun SearchScreen(
                 state.hotDy = list.take(8).map { it.word }
                 state.hotDyValues = list.take(8).map { it.value }
             }
-        }
-        if (state.hotBili.isEmpty()) {
-            runCatching { repo.biliHot() }.onSuccess { list -> state.hotBili = list.take(8).map { it.keyword } }
         }
     }
 
@@ -201,10 +193,10 @@ fun SearchScreen(
                             ) {
                                 Text(
                                     text = "${i + 1}",
-                                    style = MaterialTheme.typography.titleMedium,
+                                    fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = if (i < 3) c.accent else c.tertiaryLabel,
-                                    modifier = Modifier.width(24.dp),
+                                    modifier = Modifier.width(22.dp),
                                     textAlign = TextAlign.Center
                                 )
                                 Text(
@@ -285,7 +277,7 @@ fun SearchScreen(
             }
         } else {
             val r = state.result!!
-            if (r.hongguo.isEmpty() && r.bili.isEmpty() && r.douyin.isEmpty() && r.errors.isEmpty()) {
+            if (r.douyin.isEmpty() && r.errors.isEmpty()) {
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Text(
                         text = "未找到与「${state.query}」相关的内容",
@@ -306,20 +298,6 @@ fun SearchScreen(
                         }
                     }
 
-                    if (r.hongguo.isNotEmpty()) {
-                        item { Text("红果短剧", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.label) }
-                        items(r.hongguo, key = { "hg_${it.id}" }) { s ->
-                            SearchHgRow(series = s, onClick = { onOpenHongguoSeries(s.id, 1) })
-                        }
-                    }
-
-                    if (r.bili.isNotEmpty()) {
-                        item { Text("哔哩哔哩", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.label) }
-                        items(r.bili, key = { "bili_${it.bvid}_${it.aid}" }) { v ->
-                            SearchBiliRow(video = v, onClick = { onOpenBiliVideo(v.bvid, v.cid) })
-                        }
-                    }
-
                     if (r.douyin.isNotEmpty()) {
                         item { Text("抖音", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.label) }
                         items(r.douyin, key = { "dy_${it.id}" }) { v ->
@@ -328,61 +306,6 @@ fun SearchScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun SearchHgRow(series: HgSeries, onClick: () -> Unit) {
-    val c = LocalCupertinoColors.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .cupertinoPressScale()
-            .clip(RoundedCornerShape(14.dp))
-            .background(c.cardBackground)
-            .border(0.5.dp, c.glassBorder, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
-            .padding(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        AsyncImage(
-            model = CoreManager.imageUrl("hg", series.coverUrl),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.size(width = 64.dp, height = 88.dp).clip(RoundedCornerShape(8.dp))
-        )
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(series.title, fontWeight = FontWeight.SemiBold, color = c.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(series.displayStatus.ifBlank { series.category }, style = MaterialTheme.typography.labelSmall, color = c.accent)
-            Text(series.abstract, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = c.secondaryLabel)
-        }
-    }
-}
-
-@Composable
-private fun SearchBiliRow(video: BiliVideo, onClick: () -> Unit) {
-    val c = LocalCupertinoColors.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .cupertinoPressScale()
-            .clip(RoundedCornerShape(14.dp))
-            .background(c.cardBackground)
-            .border(0.5.dp, c.glassBorder, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
-            .padding(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        AsyncImage(
-            model = CoreManager.imageUrl("bili", video.cover),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.size(width = 112.dp, height = 68.dp).clip(RoundedCornerShape(8.dp))
-        )
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(video.title, fontWeight = FontWeight.SemiBold, color = c.label, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
-            Text(video.author, style = MaterialTheme.typography.labelSmall, color = c.secondaryLabel)
         }
     }
 }

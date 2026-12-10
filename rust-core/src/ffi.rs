@@ -16,25 +16,20 @@ fn cstr_to_str<'a>(ptr: *const c_char) -> &'a str {
 pub extern "C" fn mydouyin_core_start(
     files_dir: *const c_char,
     cache_dir: *const c_char,
-    hg_port: i32,
-    hg_token: *const c_char,
 ) -> *mut c_char {
     let f_dir = cstr_to_str(files_dir);
     let c_dir = cstr_to_str(cache_dir);
-    let h_tok = cstr_to_str(hg_token);
 
-    let payload = match server::start(f_dir, c_dir, hg_port, h_tok) {
-        Ok((port, token, hg_ready)) => json!({
+    let payload = match server::start(f_dir, c_dir) {
+        Ok((port, token)) => json!({
             "port": port,
             "token": token,
             "engine": "rust",
-            "hgReady": hg_ready,
         }),
         Err(e) => json!({
             "port": 0,
             "token": "",
             "engine": "rust",
-            "hgReady": false,
             "error": e,
         }),
     };
