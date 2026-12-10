@@ -53,6 +53,7 @@ import dev.margbug.mydouyin.data.model.BiliLiveRoom
 import dev.margbug.mydouyin.data.model.BiliVideo
 import dev.margbug.mydouyin.player.MediaTrackMeta
 import dev.margbug.mydouyin.ui.components.ExoVideoPlayer
+import dev.margbug.mydouyin.ui.components.PreviewVideoCard
 import dev.margbug.mydouyin.ui.components.formatCount
 import dev.margbug.mydouyin.ui.components.formatDuration
 import dev.margbug.mydouyin.ui.cupertino.CupertinoGlassSurface
@@ -356,67 +357,15 @@ fun BiliVideoCard(
     video: BiliVideo,
     onClick: () -> Unit
 ) {
-    val c = LocalCupertinoColors.current
-    Column(
-        modifier = Modifier
-            .cupertinoPressScale()
-            .shadow(if (c.isDark) 0.dp else 4.dp, RoundedCornerShape(14.dp))
-            .clip(RoundedCornerShape(14.dp))
-            .background(c.cardBackground)
-            .border(0.5.dp, c.glassBorder, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
-    ) {
-        Box(modifier = Modifier.fillMaxWidth().aspectRatio(1.6f)) {
-            AsyncImage(
-                model = CoreManager.imageUrl("bili", video.cover),
-                contentDescription = video.title,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-            if (video.durationMs > 0) {
-                CupertinoGlassSurface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = Color.Black.copy(alpha = 0.58f),
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp)
-                ) {
-                    Text(
-                        text = formatDuration(video.durationMs),
-                        color = Color.White,
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
-                }
-            }
-        }
-        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                text = video.title,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.SemiBold,
-                color = c.label
-            )
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = video.author,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = c.secondaryLabel,
-                    modifier = Modifier.weight(1f)
-                )
-                Text(
-                    text = formatCount(video.view),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = c.secondaryLabel
-                )
-            }
-        }
-    }
+    PreviewVideoCard(
+        cover = CoreManager.imageUrl("bili", video.cover),
+        title = video.title,
+        author = video.author,
+        badge = "B站",
+        badgeColor = Color(0xFF00A8E8),
+        meta = "▶ " + formatCount(video.view),
+        onClick = onClick
+    )
 }
 
 @Composable

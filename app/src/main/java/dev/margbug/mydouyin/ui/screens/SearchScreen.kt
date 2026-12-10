@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,14 +19,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import dev.margbug.mydouyin.core.CoreManager
 import dev.margbug.mydouyin.data.CoreRepository
@@ -33,7 +37,6 @@ import dev.margbug.mydouyin.data.model.BiliVideo
 import dev.margbug.mydouyin.data.model.DyVideo
 import dev.margbug.mydouyin.data.model.HgSeries
 import dev.margbug.mydouyin.ui.cupertino.CupertinoGroupedSection
-import dev.margbug.mydouyin.ui.cupertino.LiquidGlassSegmentedControl
 import dev.margbug.mydouyin.ui.cupertino.cupertinoPressScale
 import dev.margbug.mydouyin.ui.components.formatCount
 import dev.margbug.mydouyin.ui.state.SearchSessionState
@@ -44,6 +47,7 @@ import kotlinx.coroutines.launch
 fun SearchScreen(
     repo: CoreRepository,
     state: SearchSessionState,
+    onBack: () -> Unit,
     onOpenDouyinVideo: (DyVideo) -> Unit,
     onOpenHongguoSeries: (String, Int) -> Unit,
     onOpenBiliVideo: (String, Long) -> Unit
@@ -93,50 +97,74 @@ fun SearchScreen(
             .statusBarsPadding()
             .padding(horizontal = 16.dp)
     ) {
-        Spacer(Modifier.height(10.dp))
-        Text("搜索", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = c.label)
-        Spacer(Modifier.height(10.dp))
-
-        OutlinedTextField(
-            value = state.query,
-            onValueChange = { state.query = it },
-            placeholder = { Text("搜索抖音、红果短剧、B站内容...") },
-            singleLine = true,
-            shape = RoundedCornerShape(14.dp),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { performSearch(state.query) }),
-            trailingIcon = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (state.query.isNotEmpty()) {
-                        IconButton(onClick = {
-                            state.query = ""
-                            state.result = null
-                        }) {
-                            Icon(Icons.Default.Close, contentDescription = "清除", tint = c.secondaryLabel)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 6.dp, bottom = 12.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(40.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(c.cardBackground)
+                    .padding(horizontal = 14.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = null,
+                    tint = c.tertiaryLabel,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                BasicTextField(
+                    value = state.query,
+                    onValueChange = { state.query = it },
+                    singleLine = true,
+                    textStyle = TextStyle(fontSize = 15.sp, color = c.label),
+                    cursorBrush = SolidColor(c.accent),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { performSearch(state.query) }),
+                    decorationBox = { innerTextField ->
+                        Box {
+                            if (state.query.isEmpty()) {
+                                Text(
+                                    text = "搜索视频、用户、话题",
+                                    color = c.tertiaryLabel,
+                                    fontSize = 15.sp
+                                )
+                            }
+                            innerTextField()
                         }
-                    }
-                    IconButton(onClick = { performSearch(state.query) }) {
-                        Icon(Icons.Default.Search, contentDescription = "搜索", tint = c.accent)
-                    }
+                    },
+                    modifier = Modifier.weight(1f)
+                )
+                if (state.query.isNotEmpty()) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = "清除",
+                        tint = c.tertiaryLabel,
+                        modifier = Modifier
+                            .size(16.dp)
+                            .clickable {
+                                state.query = ""
+                                state.result = null
+                            }
+                    )
                 }
-            },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(Modifier.height(10.dp))
-        LiquidGlassSegmentedControl(
-            items = sourceTabs,
-            selectedIndex = state.selectedIdx,
-            labelOf = { it.second },
-            onSelect = { idx ->
-                state.selectedIdx = idx
-                if (state.query.isNotBlank()) performSearch(state.query)
-            },
-            height = 36.dp,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(Modifier.height(10.dp))
+            }
+            Text(
+                text = "取消",
+                color = c.accent,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .clickable(onClick = onBack)
+                    .padding(start = 10.dp, top = 8.dp, bottom = 8.dp)
+            )
+        }
 
         val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 100.dp
         if (state.loading) {

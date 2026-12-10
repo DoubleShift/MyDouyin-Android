@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.margbug.mydouyin.ui.theme.LocalCupertinoColors
 import kotlin.math.roundToInt
 
@@ -267,17 +268,18 @@ fun CupertinoGroupedSection(
         if (!header.isNullOrBlank()) {
             Text(
                 text = header,
-                color = c.secondaryLabel,
-                style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.padding(start = 16.dp, bottom = 6.dp)
+                color = c.tertiaryLabel,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.8.sp,
+                modifier = Modifier.padding(start = 2.dp, bottom = 8.dp)
             )
         }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
-                .background(c.cardBackground)
-                .border(0.5.dp, c.glassBorder, RoundedCornerShape(14.dp)),
+                .background(c.cardBackground),
             content = content
         )
         if (!footer.isNullOrBlank()) {
@@ -310,17 +312,22 @@ fun CupertinoListRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .padding(horizontal = 14.dp, vertical = 13.dp)
         ) {
             if (icon != null) {
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .size(30.dp)
-                        .clip(RoundedCornerShape(7.dp))
-                        .background(iconBgColor ?: c.accent)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background((iconBgColor ?: c.accent).copy(alpha = if (c.isDark) 0.24f else 0.12f))
                 ) {
-                    Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                    Icon(
+                        icon,
+                        contentDescription = null,
+                        tint = iconBgColor ?: c.accent,
+                        modifier = Modifier.size(17.dp)
+                    )
                 }
                 Spacer(Modifier.width(12.dp))
             }
@@ -328,16 +335,16 @@ fun CupertinoListRow(
                 Text(
                     text = title,
                     color = c.label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Normal,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 if (!subtitle.isNullOrBlank()) {
                     Text(
                         text = subtitle,
-                        color = c.secondaryLabel,
-                        style = MaterialTheme.typography.bodySmall,
+                        color = c.tertiaryLabel,
+                        fontSize = 12.sp,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -346,8 +353,8 @@ fun CupertinoListRow(
             if (!value.isNullOrBlank()) {
                 Text(
                     text = value,
-                    color = c.secondaryLabel,
-                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.tertiaryLabel,
+                    fontSize = 13.sp,
                     modifier = Modifier.padding(end = 6.dp)
                 )
             }
@@ -358,7 +365,7 @@ fun CupertinoListRow(
                     imageVector = Icons.Default.ChevronRight,
                     contentDescription = null,
                     tint = c.tertiaryLabel,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
         }
@@ -366,7 +373,7 @@ fun CupertinoListRow(
             HorizontalDivider(
                 thickness = 0.5.dp,
                 color = c.separator,
-                modifier = Modifier.padding(start = if (icon != null) 58.dp else 16.dp)
+                modifier = Modifier.padding(start = if (icon != null) 56.dp else 16.dp)
             )
         }
     }
@@ -380,19 +387,19 @@ fun CupertinoSwitch(
     val c = LocalCupertinoColors.current
     val haptic = LocalHapticFeedback.current
     val trackColor by animateColorAsState(
-        targetValue = if (checked) c.systemGreen else if (c.isDark) Color(0xFF39393D) else Color(0xFFE9E9EA),
+        targetValue = if (checked) c.accent else if (c.isDark) Color(0xFF39393D) else Color(0xFFD9D9DE),
         label = "switchTrack"
     )
     val thumbOffset by animateDpAsState(
-        targetValue = if (checked) 20.dp else 0.dp,
+        targetValue = if (checked) 18.dp else 0.dp,
         animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMedium),
         label = "switchThumb"
     )
 
     Box(
         modifier = Modifier
-            .size(width = 50.dp, height = 30.dp)
-            .clip(RoundedCornerShape(15.dp))
+            .size(width = 44.dp, height = 26.dp)
+            .clip(RoundedCornerShape(13.dp))
             .background(trackColor)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -406,7 +413,7 @@ fun CupertinoSwitch(
         Box(
             modifier = Modifier
                 .offset(x = thumbOffset)
-                .size(26.dp)
+                .size(22.dp)
                 .shadow(2.dp, CircleShape)
                 .clip(CircleShape)
                 .background(Color.White)

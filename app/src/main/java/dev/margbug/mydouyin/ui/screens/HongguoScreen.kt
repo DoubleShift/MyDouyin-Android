@@ -760,57 +760,16 @@ fun HgSeriesCard(
     series: HgSeries,
     onClick: () -> Unit
 ) {
-    val c = LocalCupertinoColors.current
-    Column(
-        modifier = Modifier
-            .cupertinoPressScale()
-            .shadow(if (c.isDark) 0.dp else 5.dp, RoundedCornerShape(16.dp))
-            .clip(RoundedCornerShape(16.dp))
-            .background(c.cardBackground)
-            .border(0.5.dp, c.glassBorder, RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
-    ) {
-        Box(modifier = Modifier.fillMaxWidth().aspectRatio(0.68f)) {
-            AsyncImage(
-                model = CoreManager.imageUrl("hg", series.coverUrl),
-                contentDescription = series.title,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-            if (series.score.isNotBlank()) {
-                CupertinoGlassSurface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = Color.Black.copy(alpha = 0.55f),
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp)
-                ) {
-                    Text(
-                        text = "${series.score}分",
-                        color = Color(0xFFFFB74D),
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
-                    )
-                }
-            }
-        }
-        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(
-                text = series.title,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                fontWeight = FontWeight.SemiBold,
-                style = MaterialTheme.typography.bodyMedium,
-                color = c.label
-            )
-            val sub = listOf(series.category, series.displayStatus).filter { it.isNotBlank() }.joinToString(" · ")
-            if (sub.isNotBlank()) {
-                Text(
-                    text = sub,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = c.secondaryLabel
-                )
-            }
-        }
-    }
+    val sub = listOf(series.category, series.displayStatus)
+        .filter { it.isNotBlank() }
+        .joinToString(" · ")
+    PreviewVideoCard(
+        cover = CoreManager.imageUrl("hg", series.coverUrl),
+        title = series.title,
+        author = sub.ifBlank { "红果短剧" },
+        badge = "红果",
+        badgeColor = Color(0xFFFF5E3A),
+        meta = if (series.score.isNotBlank()) series.score + "分" else null,
+        onClick = onClick
+    )
 }

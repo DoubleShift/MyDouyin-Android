@@ -232,17 +232,19 @@ fun DouyinScreen(
 
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val gridTopPad by animateDpAsState(
-        targetValue = statusTop + if (showSubTabs) 106.dp else 60.dp,
-        animationSpec = spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow),
-        label = "dyGridTopPad"
-    )
+    val gridTopPad = statusTop + 58.dp
     val floatingBottomPad = navBottom + 100.dp
 
     Box(modifier = modifier.fillMaxSize()) {
         when (state.activeTab) {
             DouyinSubTab.RECOMMEND -> {
-                Box(modifier = Modifier.fillMaxSize().background(c.background).padding(top = gridTopPad)) {
+                Column(modifier = Modifier.fillMaxSize().background(c.background).padding(top = gridTopPad)) {
+                    PreviewChipRow(
+                        labels = DouyinSubTab.entries.map { it.label },
+                        selectedIndex = state.activeTab.ordinal,
+                        onSelect = { state.activeTab = DouyinSubTab.entries[it] }
+                    )
+                    Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     if (state.feedVideos.isEmpty() && state.feedLoading) {
                         CircularProgressIndicator(color = c.accent, modifier = Modifier.align(Alignment.Center))
                     } else if (state.feedVideos.isEmpty()) {
@@ -299,6 +301,7 @@ fun DouyinScreen(
                             }
                         }
                     }
+                    }
                 }
             }
             DouyinSubTab.PICKS -> {
@@ -312,9 +315,8 @@ fun DouyinScreen(
                                 val sel = state.selectedPicksTab == tab.id
                                 Box(
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .background(if (sel) c.accent else c.cardBackground)
-                                        .border(0.5.dp, c.glassBorder, RoundedCornerShape(16.dp))
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .background(if (sel) c.accent.copy(alpha = 0.10f) else c.cardBackground)
                                         .clickable {
                                             state.selectedPicksTab = tab.id
                                             state.picksVideos = emptyList()
@@ -324,8 +326,9 @@ fun DouyinScreen(
                                 ) {
                                     Text(
                                         text = tab.name,
-                                        color = if (sel) Color.White else c.label,
-                                        style = MaterialTheme.typography.labelLarge
+                                        color = if (sel) c.accent else c.secondaryLabel,
+                                        fontSize = 13.sp,
+                                        fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Medium
                                     )
                                 }
                             }
@@ -441,24 +444,6 @@ fun DouyinScreen(
             }
         }
 
-        AnimatedVisibility(
-            visible = showSubTabs && !widescreenActive,
-            enter = fadeIn() + slideInVertically { -it / 2 },
-            exit = fadeOut() + slideOutVertically { -it / 2 },
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .statusBarsPadding()
-                .padding(top = 56.dp)
-        ) {
-            LiquidGlassSegmentedControl(
-                items = DouyinSubTab.entries,
-                selectedIndex = state.activeTab.ordinal,
-                labelOf = { it.label },
-                onSelect = { state.activeTab = DouyinSubTab.entries[it] },
-                height = 36.dp,
-                modifier = Modifier.width(224.dp)
-            )
-        }
     }
 }
 
@@ -1286,73 +1271,15 @@ private fun DouyinFeedGridCard(
     item: DyVideo,
     onClick: () -> Unit
 ) {
-    val c = LocalCupertinoColors.current
-    Column(
-        modifier = Modifier
-            .cupertinoPressScale()
-            .clip(RoundedCornerShape(14.dp))
-            .background(c.cardBackground)
-            .border(0.5.dp, c.glassBorder, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
-    ) {
-        Box(modifier = Modifier.fillMaxWidth().aspectRatio(0.75f)) {
-            AsyncImage(
-                model = CoreManager.imageUrl("dy", item.cover.ifBlank { item.poster }),
-                contentDescription = item.desc,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-            if (item.durationMs > 0) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(6.dp)
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(Color.Black.copy(alpha = 0.55f))
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                ) {
-                    Text(
-                        text = formatDuration(item.durationMs),
-                        color = Color.White,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-            }
-        }
-        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
-            Text(
-                text = item.desc.ifBlank { item.author },
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.SemiBold,
-                color = c.label,
-                lineHeight = 17.sp
-            )
-            Spacer(Modifier.height(4.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    text = "@${item.author}",
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = c.secondaryLabel,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                if (item.likes > 0) {
-                    Text(
-                        text = "♥ ${formatCount(item.likes.toLong())}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = c.tertiaryLabel
-                    )
-                }
-            }
-        }
-    }
+    PreviewVideoCard(
+        cover = CoreManager.imageUrl("dy", item.cover.ifBlank { item.poster }),
+        title = item.desc.ifBlank { item.author },
+        author = "@" + item.author,
+        badge = if (item.isLive) "直播" else "抖音",
+        badgeColor = if (item.isLive) Color(0xFFFF453A) else Color(0xFFFF2D55),
+        meta = if (item.likes > 0) "♥ " + formatCount(item.likes.toLong()) else null,
+        onClick = onClick
+    )
 }
 
 @Composable
@@ -1361,57 +1288,14 @@ private fun DouyinVideoCard(
     badge: String? = null,
     onClick: () -> Unit
 ) {
-    val c = LocalCupertinoColors.current
-    Column(
-        modifier = Modifier
-            .cupertinoPressScale()
-            .shadow(if (c.isDark) 0.dp else 4.dp, RoundedCornerShape(16.dp))
-            .clip(RoundedCornerShape(16.dp))
-            .background(c.cardBackground)
-            .border(0.5.dp, c.glassBorder, RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
-    ) {
-        Box(modifier = Modifier.fillMaxWidth().aspectRatio(0.75f)) {
-            AsyncImage(
-                model = CoreManager.imageUrl("dy", item.cover.ifBlank { item.poster }),
-                contentDescription = item.desc,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-            if (!badge.isNullOrBlank()) {
-                CupertinoGlassSurface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = c.accent.copy(alpha = 0.9f),
-                    modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
-                ) {
-                    Text(
-                        badge,
-                        color = Color.White,
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
-                    )
-                }
-            }
-        }
-        Column(modifier = Modifier.padding(10.dp)) {
-            Text(
-                text = item.desc.ifBlank { item.author },
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.SemiBold,
-                color = c.label
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = "@${item.author}",
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.labelSmall,
-                color = c.secondaryLabel
-            )
-        }
-    }
+    PreviewVideoCard(
+        cover = CoreManager.imageUrl("dy", item.cover.ifBlank { item.poster }),
+        title = item.desc.ifBlank { item.author },
+        author = "@" + item.author,
+        badge = badge ?: if (item.isLive) "直播" else "抖音",
+        badgeColor = if (item.isLive) Color(0xFFFF453A) else Color(0xFFFF2D55),
+        onClick = onClick
+    )
 }
 
 @Composable

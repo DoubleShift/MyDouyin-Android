@@ -687,6 +687,126 @@ fun PreviewCenterPlayBar(
     }
 }
 
+/**
+ * 白色稿底部导航：通栏白底 + 顶部发丝线 + 五槽（中央凸起播放键）。
+ * 与设计稿一致：内容高度 60dp，播放键 44dp 上浮 10dp。
+ */
+@Composable
+fun PreviewFlatTabBar(
+    tabs: List<CupertinoTabItem>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    onCenterClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val c = LocalCupertinoColors.current
+    val haptic = LocalHapticFeedback.current
+    if (tabs.size < 4) return
+
+    Column(modifier = modifier.fillMaxWidth().background(c.background)) {
+        HorizontalDivider(thickness = 0.5.dp, color = c.separator)
+        Row(
+            verticalAlignment = Alignment.Top,
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .height(60.dp)
+        ) {
+            val left = tabs.take(2)
+            val right = tabs.drop(2).take(2)
+
+            left.forEachIndexed { idx, tab ->
+                FlatTabCell(
+                    tab = tab,
+                    selected = idx == selectedIndex,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onSelect(idx)
+                }
+            }
+
+            Box(
+                contentAlignment = Alignment.TopCenter,
+                modifier = Modifier.weight(1f).fillMaxHeight()
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .offset(y = (-10).dp)
+                        .size(44.dp)
+                        .shadow(8.dp, CircleShape)
+                        .clip(CircleShape)
+                        .background(c.accent)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            onCenterClick()
+                        }
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.PlayArrow,
+                        contentDescription = "播放",
+                        tint = Color.White,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+            }
+
+            right.forEachIndexed { idx, tab ->
+                FlatTabCell(
+                    tab = tab,
+                    selected = (idx + 2) == selectedIndex,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onSelect(idx + 2)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FlatTabCell(
+    tab: CupertinoTabItem,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val c = LocalCupertinoColors.current
+    val tint = if (selected) c.accent else c.tertiaryLabel
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = modifier
+            .fillMaxHeight()
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick
+            )
+    ) {
+        Icon(
+            imageVector = tab.icon,
+            contentDescription = tab.title,
+            tint = tint,
+            modifier = Modifier.size(22.dp)
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = tab.title,
+            color = tint,
+            fontSize = 10.sp,
+            lineHeight = 12.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1
+        )
+    }
+}
+
 @Composable
 private fun RowScope.PreviewTabCell(
     tab: CupertinoTabItem,

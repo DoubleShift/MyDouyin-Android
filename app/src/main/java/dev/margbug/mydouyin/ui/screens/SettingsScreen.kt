@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import dev.margbug.mydouyin.core.AppLauncher
 import dev.margbug.mydouyin.core.CoreManager
@@ -92,12 +93,20 @@ fun SettingsScreen(
             .background(c.background)
             .statusBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp)
     ) {
-        Text("我的与设置", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = c.label)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = "设置",
+            fontSize = 28.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.5).sp,
+            color = c.label
+        )
+        Spacer(Modifier.height(2.dp))
 
         CupertinoGroupedSection(
-            header = "账号授权（支持唤起手机已安装 App）",
+            header = "账号",
             footer = "若手机已安装哔哩哔哩或抖音客户端，点击登录可直接拉起官方客户端完成快捷授权。"
         ) {
             CupertinoListRow(
@@ -154,21 +163,18 @@ fun SettingsScreen(
             }
         }
 
-        CupertinoGroupedSection(header = "外观与 OPPO 柔光视效") {
-            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("界面风格（ColorOS 柔光视效）", style = MaterialTheme.typography.bodyMedium, color = c.label, fontWeight = FontWeight.Medium)
-                LiquidGlassSegmentedControl(
-                    items = ThemeMode.entries,
-                    selectedIndex = settings.themeMode.ordinal,
-                    labelOf = { it.label },
-                    onSelect = { idx ->
-                        settingsStore.update { it.copy(themeMode = ThemeMode.entries[idx]) }
-                    },
-                    height = 36.dp,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-            HorizontalDivider(thickness = 0.5.dp, color = c.separator, modifier = Modifier.padding(start = 16.dp))
+        CupertinoGroupedSection(header = "外观") {
+            CupertinoListRow(
+                title = "深色模式",
+                value = settings.themeMode.label,
+                icon = Icons.Default.DarkMode,
+                iconBgColor = c.secondaryLabel,
+                showChevron = true,
+                onClick = {
+                    val next = ThemeMode.entries[(settings.themeMode.ordinal + 1) % ThemeMode.entries.size]
+                    settingsStore.update { it.copy(themeMode = next) }
+                }
+            )
             CupertinoListRow(
                 title = "OPPO 柔光实时景深模糊",
                 subtitle = "开启实时视频与卡片背景柔光模糊 + 羽化高光边缘",
@@ -185,7 +191,7 @@ fun SettingsScreen(
         }
 
         CupertinoGroupedSection(
-            header = "后台播放与 OPPO 流体云",
+            header = "播放",
             footer = "通过系统 Media3 MediaSession 媒体会话接入 ColorOS 流体云胶囊与锁屏媒体卡片，切出桌面或锁屏时可继续播放音频并切换上下集。"
         ) {
             CupertinoListRow(
@@ -223,7 +229,7 @@ fun SettingsScreen(
         }
 
         CupertinoGroupedSection(
-            header = "120Hz 弹幕引擎与播放",
+            header = "弹幕",
             footer = "采用 VSYNC 零重组渲染与防碰撞分轨算法，高刷屏幕下无卡顿、无重叠。"
         ) {
             CupertinoListRow(
@@ -340,7 +346,7 @@ fun SettingsScreen(
             )
         }
 
-        CupertinoGroupedSection(header = "底层内核诊断（跨平台 Rust C-ABI）") {
+        CupertinoGroupedSection(header = "诊断") {
             val statusStr = when (val s = coreState) {
                 is CoreState.Ready -> "127.0.0.1:${s.port} · ${s.engine}"
                 is CoreState.Error -> "异常：${s.message}"

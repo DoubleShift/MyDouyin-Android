@@ -18,7 +18,7 @@ import dev.margbug.mydouyin.data.ThemeMode
 enum class AppMode(val label: String, val accent: Color) {
     DOUYIN("抖音", Color(0xFFFF2D55)),
     HONGGUO("红果短剧", Color(0xFFFF5E3A)),
-    BILI("B站", Color(0xFFFF6B9A))
+    BILI("B站", Color(0xFF00A8E8))
 }
 
 @Immutable
@@ -45,10 +45,10 @@ data class CupertinoColors(
 
 private val DarkCupertino = CupertinoColors(
     isDark = true,
-    background = Color(0xFF000000),
-    secondaryBackground = Color(0xFF1C1C1E),
-    groupedBackground = Color(0xFF000000),
-    cardBackground = Color(0xFF1C1C1E),
+    background = Color(0xFF0A0A0A),
+    secondaryBackground = Color(0xFF161618),
+    groupedBackground = Color(0xFF0A0A0A),
+    cardBackground = Color(0xFF1A1A1E),
     glassFill = Color(0xCC1C1C1E),
     glassBorder = Color(0x28FFFFFF),
     separator = Color(0x33545458),
@@ -61,15 +61,15 @@ private val DarkCupertino = CupertinoColors(
 private val LightCupertino = CupertinoColors(
     isDark = false,
     background = Color.White,
-    secondaryBackground = Color.White,
-    groupedBackground = Color(0xFFF2F2F7),
-    cardBackground = Color.White,
-    glassFill = Color(0xE6FFFFFF),
-    glassBorder = Color(0x14000000),
-    separator = Color(0x14000000),
-    label = Color(0xFF111114),
-    secondaryLabel = Color(0x993C3C43),
-    tertiaryLabel = Color(0x663C3C43),
+    secondaryBackground = Color(0xFFF5F5F7),
+    groupedBackground = Color(0xFFF5F5F7),
+    cardBackground = Color(0xFFF5F5F7),
+    glassFill = Color(0xF2FFFFFF),
+    glassBorder = Color(0x0F000000),
+    separator = Color(0x12000000),
+    label = Color(0xFF141416),
+    secondaryLabel = Color(0xFF6E6E73),
+    tertiaryLabel = Color(0xFF9A9AA0),
     accent = Color(0xFFFF2D55)
 )
 
