@@ -15,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -23,6 +24,7 @@ import coil3.compose.AsyncImage
 import dev.margbug.mydouyin.core.CoreManager
 import dev.margbug.mydouyin.data.CoreRepository
 import dev.margbug.mydouyin.data.model.HubHistoryItem
+import dev.margbug.mydouyin.ui.components.formatDuration
 import dev.margbug.mydouyin.ui.components.formatRelativeDate
 import dev.margbug.mydouyin.ui.cupertino.LiquidGlassSegmentedControl
 import dev.margbug.mydouyin.ui.cupertino.cupertinoPressScale
@@ -135,19 +137,37 @@ fun HistoryScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .cupertinoPressScale()
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .background(c.cardBackground)
-                            .border(0.5.dp, c.glassBorder, RoundedCornerShape(14.dp))
+                            .border(0.5.dp, c.glassBorder, RoundedCornerShape(12.dp))
                             .clickable { onOpenItem(item) }
                             .padding(10.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        AsyncImage(
-                            model = CoreManager.imageUrl(imgSrc, item.cover),
-                            contentDescription = item.title,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(width = 96.dp, height = 64.dp).clip(RoundedCornerShape(8.dp))
-                        )
+                        Box(modifier = Modifier.size(width = 60.dp, height = 80.dp)) {
+                            AsyncImage(
+                                model = CoreManager.imageUrl(imgSrc, item.cover),
+                                contentDescription = item.title,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp))
+                            )
+                            if (item.durMs > 0) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .padding(4.dp)
+                                        .clip(RoundedCornerShape(4.dp))
+                                        .background(Color.Black.copy(alpha = 0.55f))
+                                        .padding(horizontal = 4.dp, vertical = 1.dp)
+                                ) {
+                                    Text(
+                                        text = formatDuration(item.durMs),
+                                        color = Color.White,
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                }
+                            }
+                        }
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
                                 text = item.title.ifBlank { item.id },

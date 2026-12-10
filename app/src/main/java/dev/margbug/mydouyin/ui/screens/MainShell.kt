@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -47,6 +48,7 @@ import dev.margbug.mydouyin.ui.cupertino.LiquidGlassSegmentedControl
 import dev.margbug.mydouyin.ui.cupertino.LocalHazeState
 import dev.margbug.mydouyin.ui.cupertino.LocalLiquidGlassEnabled
 import dev.margbug.mydouyin.ui.cupertino.LocalOnDarkMedia
+import dev.margbug.mydouyin.ui.cupertino.PreviewCenterPlayBar
 import dev.margbug.mydouyin.ui.cupertino.SoftLightSurface
 import dev.margbug.mydouyin.ui.cupertino.cupertinoPressScale
 import dev.margbug.mydouyin.ui.state.AppSessionState
@@ -61,6 +63,7 @@ private enum class RootTab(val title: String) {
     HOME("首页"),
     SEARCH("搜索"),
     HISTORY("历史"),
+    SETTINGS("设置"),
     MINE("我的")
 }
 
@@ -281,7 +284,7 @@ fun MainShell(
                                                     }
                                                 }
                                             )
-                                            RootTab.MINE -> SettingsScreen(
+                                            RootTab.SETTINGS -> SettingsScreen(
                                                 repo = repo,
                                                 settingsStore = settingsStore,
                                                 settings = settings,
@@ -357,15 +360,16 @@ fun MainShell(
                                             .align(Alignment.BottomCenter)
                                             .fillMaxWidth()
                                     ) {
-                                        FloatingLiquidGlassBottomBar(
+                                        PreviewCenterPlayBar(
                                             tabs = listOf(
                                                 CupertinoTabItem("首页", Icons.Default.Home),
-                                                CupertinoTabItem("搜索", Icons.Default.Search),
                                                 CupertinoTabItem("历史", Icons.Default.History),
+                                                CupertinoTabItem("设置", Icons.Default.Settings),
                                                 CupertinoTabItem("我的", Icons.Default.Person)
                                             ),
                                             selectedIndex = rootTab.ordinal,
                                             onSelect = { idx -> rootTab = RootTab.entries[idx] },
+                                            onCenterClick = { rootTab = RootTab.SEARCH },
                                             onReselect = { idx ->
                                                 if (RootTab.entries[idx] == RootTab.HOME) {
                                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)

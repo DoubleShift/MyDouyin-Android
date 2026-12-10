@@ -301,6 +301,45 @@ fun SettingsScreen(
             }
         }
 
+        CupertinoGroupedSection(header = "数据") {
+            val cacheSizeLabel = remember {
+                runCatching {
+                    var bytes = 0L
+                    context.cacheDir?.walkTopDown()?.forEach { f -> if (f.isFile) bytes += f.length() }
+                    when {
+                        bytes >= 1_048_576L -> "${bytes / 1_048_576L} MB"
+                        bytes >= 1024L -> "${bytes / 1024L} KB"
+                        else -> "${bytes} B"
+                    }
+                }.getOrDefault("0 B")
+            }
+            var cleared by remember { mutableStateOf(false) }
+            CupertinoListRow(
+                title = "清除缓存",
+                subtitle = if (cleared) "已清除" else "图片与临时文件缓存",
+                value = if (cleared) "0 B" else cacheSizeLabel,
+                icon = Icons.Default.DeleteOutline,
+                iconBgColor = c.systemOrange,
+                showChevron = true,
+                onClick = {
+                    scope.launch {
+                        runCatching { context.cacheDir?.deleteRecursively() }
+                        cleared = true
+                    }
+                }
+            )
+            CupertinoListRow(
+                title = "清除观看历史",
+                subtitle = "移除所有平台的本地观看记录",
+                icon = Icons.Default.Warning,
+                iconBgColor = c.systemRed,
+                showDivider = false,
+                onClick = {
+                    scope.launch { runCatching { repo.clearHistory() } }
+                }
+            )
+        }
+
         CupertinoGroupedSection(header = "底层内核诊断（跨平台 Rust C-ABI）") {
             val statusStr = when (val s = coreState) {
                 is CoreState.Ready -> "127.0.0.1:${s.port} · ${s.engine}"

@@ -11,6 +11,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,6 +23,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -33,6 +35,7 @@ import dev.margbug.mydouyin.data.model.HgSeries
 import dev.margbug.mydouyin.ui.cupertino.CupertinoGroupedSection
 import dev.margbug.mydouyin.ui.cupertino.LiquidGlassSegmentedControl
 import dev.margbug.mydouyin.ui.cupertino.cupertinoPressScale
+import dev.margbug.mydouyin.ui.components.formatCount
 import dev.margbug.mydouyin.ui.state.SearchSessionState
 import dev.margbug.mydouyin.ui.theme.LocalCupertinoColors
 import kotlinx.coroutines.launch
@@ -57,6 +60,7 @@ fun SearchScreen(
         focusManager.clearFocus()
         keyboardController?.hide()
         state.query = trimmed
+        state.searchHistory = (listOf(trimmed) + state.searchHistory.filter { it != trimmed }).take(8)
         val srcKey = sourceTabs[state.selectedIdx].first
         val sources = if (srcKey == "all") "douyin,hongguo,bili" else srcKey
         scope.launch {
@@ -72,7 +76,10 @@ fun SearchScreen(
 
     LaunchedEffect(Unit) {
         if (state.hotDy.isEmpty()) {
-            runCatching { repo.dyHot() }.onSuccess { list -> state.hotDy = list.take(8).map { it.word } }
+            runCatching { repo.dyHot() }.onSuccess { list ->
+                state.hotDy = list.take(8).map { it.word }
+                state.hotDyValues = list.take(8).map { it.value }
+            }
         }
         if (state.hotBili.isEmpty()) {
             runCatching { repo.biliHot() }.onSuccess { list -> state.hotBili = list.take(8).map { it.keyword } }
@@ -139,44 +146,107 @@ fun SearchScreen(
         } else if (state.result == null) {
             LazyColumn(
                 contentPadding = PaddingValues(bottom = navBottom),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 if (state.hotDy.isNotEmpty()) {
                     item {
-                        CupertinoGroupedSection(header = "抖音热搜") {
-                            state.hotDy.forEachIndexed { i, word ->
+                        Text(
+                            text = "🔥 热搜榜",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = c.secondaryLabel,
+                            modifier = Modifier.padding(bottom = 6.dp)
+                        )
+                    }
+                    state.hotDy.forEachIndexed { i, word ->
+                        item(key = "hot_$i") {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .cupertinoPressScale()
+                                    .clickable { performSearch(word) }
+                                    .padding(vertical = 6.dp)
+                            ) {
                                 Text(
-                                    text = "${i + 1}.  $word",
-                                    color = c.label,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable { performSearch(word) }
-                                        .padding(horizontal = 16.dp, vertical = 11.dp)
+                                    text = "${i + 1}",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (i < 3) c.accent else c.tertiaryLabel,
+                                    modifier = Modifier.width(24.dp),
+                                    textAlign = TextAlign.Center
                                 )
-                                if (i < state.hotDy.lastIndex) {
-                                    HorizontalDivider(thickness = 0.5.dp, color = c.separator, modifier = Modifier.padding(start = 16.dp))
+                                Text(
+                                    text = word,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = c.label,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                if (i < state.hotDyValues.size && state.hotDyValues[i] > 0) {
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(c.cardBackground)
+                                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                                    ) {
+                                        Text(
+                                            text = formatCount(state.hotDyValues[i].toLong()),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = c.tertiaryLabel
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
-                if (state.hotBili.isNotEmpty()) {
+                if (state.searchHistory.isNotEmpty()) {
                     item {
-                        CupertinoGroupedSection(header = "B站热搜") {
-                            state.hotBili.forEachIndexed { i, word ->
-                                Text(
-                                    text = "${i + 1}.  $word",
-                                    color = c.label,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable { performSearch(word) }
-                                        .padding(horizontal = 16.dp, vertical = 11.dp)
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            text = "🕐 搜索历史",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = c.secondaryLabel,
+                            modifier = Modifier.padding(bottom = 6.dp)
+                        )
+                    }
+                    state.searchHistory.forEachIndexed { i, word ->
+                        item(key = "hist_$i") {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .cupertinoPressScale()
+                                    .clickable { performSearch(word) }
+                                    .padding(vertical = 6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.History,
+                                    contentDescription = null,
+                                    tint = c.tertiaryLabel,
+                                    modifier = Modifier.size(16.dp)
                                 )
-                                if (i < state.hotBili.lastIndex) {
-                                    HorizontalDivider(thickness = 0.5.dp, color = c.separator, modifier = Modifier.padding(start = 16.dp))
-                                }
+                                Text(
+                                    text = word,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = c.secondaryLabel,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(
+                                    text = "×",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = c.tertiaryLabel,
+                                    modifier = Modifier.clickable {
+                                        state.searchHistory = state.searchHistory.filterIndexed { idx, _ -> idx != i }
+                                    }
+                                )
                             }
                         }
                     }

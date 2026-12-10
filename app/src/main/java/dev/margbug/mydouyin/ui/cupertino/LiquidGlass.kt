@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -597,6 +598,143 @@ fun FloatingLiquidGlassBottomBar(
                 }
             }
         }
+    }
+}
+
+@Composable
+fun PreviewCenterPlayBar(
+    tabs: List<CupertinoTabItem>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    onCenterClick: () -> Unit,
+    onReselect: ((Int) -> Unit)? = null,
+    onDarkMedia: Boolean = LocalOnDarkMedia.current,
+    modifier: Modifier = Modifier
+) {
+    val c = LocalCupertinoColors.current
+    val haptic = LocalHapticFeedback.current
+    if (tabs.isEmpty()) return
+    val safeIndex = selectedIndex.coerceIn(0, tabs.lastIndex)
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 18.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        SoftLightSurface(
+            shape = RoundedCornerShape(31.dp),
+            onDarkMedia = onDarkMedia,
+            blurRadius = 34.dp,
+            elevation = 14.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(62.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 6.dp)
+            ) {
+                tabs.take(2).forEachIndexed { i, tab ->
+                    PreviewTabCell(
+                        tab = tab,
+                        selected = i == safeIndex,
+                        onClick = {
+                            if (i != safeIndex) {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onSelect(i)
+                            } else onReselect?.invoke(i)
+                        }
+                    )
+                }
+
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .width(64.dp)
+                        .fillMaxHeight()
+                        .clip(CircleShape)
+                        .background(c.accent)
+                        .shadow(6.dp, CircleShape)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            onCenterClick()
+                        }
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.PlayArrow,
+                        contentDescription = "播放",
+                        tint = Color.White,
+                        modifier = Modifier.size(26.dp)
+                    )
+                }
+
+                tabs.drop(2).forEachIndexed { i, tab ->
+                    val realIdx = i + 3
+                    PreviewTabCell(
+                        tab = tab,
+                        selected = realIdx == safeIndex,
+                        onClick = {
+                            if (realIdx != safeIndex) {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onSelect(realIdx)
+                            } else onReselect?.invoke(realIdx)
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PreviewTabCell(
+    tab: CupertinoTabItem,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val c = LocalCupertinoColors.current
+    val scale by animateFloatAsState(
+        targetValue = if (selected) 1.08f else 1.0f,
+        animationSpec = spring(dampingRatio = 0.60f, stiffness = Spring.StiffnessMedium),
+        label = "previewTabScale"
+    )
+    val tint = if (selected) c.accent else Color(0xFF8E8E93)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight()
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick
+            )
+    ) {
+        Icon(
+            imageVector = tab.icon,
+            contentDescription = tab.title,
+            tint = tint,
+            modifier = Modifier
+                .size(22.dp)
+                .graphicsLayer { scaleX = scale; scaleY = scale }
+        )
+        Spacer(Modifier.height(1.dp))
+        Text(
+            text = tab.title,
+            color = tint,
+            fontSize = 10.5.sp,
+            lineHeight = 12.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1
+        )
     }
 }
 

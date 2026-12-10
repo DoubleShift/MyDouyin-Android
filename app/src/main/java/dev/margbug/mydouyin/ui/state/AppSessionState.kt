@@ -124,7 +124,9 @@ class SearchSessionState {
     var loading by mutableStateOf(false)
     var result by mutableStateOf<HubSearchResponse?>(null)
     var hotDy by mutableStateOf<List<String>>(emptyList())
+    var hotDyValues by mutableStateOf<List<Int>>(emptyList())
     var hotBili by mutableStateOf<List<String>>(emptyList())
+    var searchHistory by mutableStateOf<List<String>>(emptyList())
     val listState = LazyListState()
 }
 
