@@ -60,16 +60,16 @@ private val DarkCupertino = CupertinoColors(
 
 private val LightCupertino = CupertinoColors(
     isDark = false,
-    background = Color(0xFFF2F2F7),
-    secondaryBackground = Color(0xFFFFFFFF),
+    background = Color.White,
+    secondaryBackground = Color.White,
     groupedBackground = Color(0xFFF2F2F7),
-    cardBackground = Color(0xFFFFFFFF),
-    glassFill = Color(0xD9FFFFFF),
-    glassBorder = Color(0x1A000000),
-    separator = Color(0x333C3C43),
-    label = Color(0xFF000000),
+    cardBackground = Color.White,
+    glassFill = Color(0xE6FFFFFF),
+    glassBorder = Color(0x14000000),
+    separator = Color(0x14000000),
+    label = Color(0xFF111114),
     secondaryLabel = Color(0x993C3C43),
-    tertiaryLabel = Color(0x4D3C3C43),
+    tertiaryLabel = Color(0x663C3C43),
     accent = Color(0xFFFF2D55)
 )
 
@@ -122,7 +122,7 @@ fun MyDouyinTheme(
             secondary = accent.copy(alpha = 0.85f),
             background = cupertino.background,
             surface = cupertino.cardBackground,
-            surfaceVariant = Color(0xFFE5E5EA),
+            surfaceVariant = Color(0xFFF2F2F7),
             onBackground = cupertino.label,
             onSurface = cupertino.label,
             onSurfaceVariant = cupertino.secondaryLabel,

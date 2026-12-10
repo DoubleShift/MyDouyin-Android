@@ -10,7 +10,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "dev.margbug.mydouyin.android"
+        applicationId = "dev.margbug.mydouyin.lite"
         minSdk = 26
         targetSdk = 35
         versionCode = 9

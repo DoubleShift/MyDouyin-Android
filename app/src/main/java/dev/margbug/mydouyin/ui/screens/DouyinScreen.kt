@@ -423,13 +423,14 @@ private fun DouyinFeedPager(
     onWidescreenChange: (Boolean) -> Unit
 ) {
     val c = LocalCupertinoColors.current
+    val fullBleedFeed = !c.isDark
     val videos = state.feedVideos
     if (videos.isEmpty()) {
-        Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().background(c.background), contentAlignment = Alignment.Center) {
             when {
                 state.feedLoading -> CircularProgressIndicator(color = c.accent)
                 state.feedError != null -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(state.feedError ?: "", color = Color.White, modifier = Modifier.padding(16.dp))
+                    Text(state.feedError ?: "", color = c.label, modifier = Modifier.padding(16.dp))
                     Button(
                         onClick = onRefresh,
                         shape = RoundedCornerShape(18.dp),
@@ -504,7 +505,7 @@ private fun DouyinFeedPager(
     VerticalPager(
         state = pagerState,
         beyondViewportPageCount = 1,
-        modifier = Modifier.fillMaxSize().background(Color.Black)
+        modifier = Modifier.fillMaxSize().background(if (c.isDark || fullBleedFeed) Color.Black else c.background)
     ) { page ->
         val vid = videos[page]
         DouyinVideoPage(

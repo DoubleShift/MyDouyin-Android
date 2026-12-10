@@ -161,11 +161,11 @@ fun HongguoScreen(
             HgTab.DISCOVER -> {
                 val items = state.items
                 if (items.isEmpty()) {
-                    Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxSize().background(c.background), contentAlignment = Alignment.Center) {
                         when {
                             state.loading -> CircularProgressIndicator(color = c.accent)
                             state.error != null -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(state.error ?: "加载失败", color = Color.White, modifier = Modifier.padding(16.dp))
+                                Text(state.error ?: "加载失败", color = c.label, modifier = Modifier.padding(16.dp))
                                 Button(
                                     onClick = { loadDiscover(true) },
                                     shape = RoundedCornerShape(16.dp),
@@ -199,7 +199,7 @@ fun HongguoScreen(
                     VerticalPager(
                         state = pagerState,
                         beyondViewportPageCount = 1,
-                        modifier = Modifier.fillMaxSize().background(Color.Black)
+                        modifier = Modifier.fillMaxSize().background(if (c.isDark) Color.Black else c.background)
                     ) { page ->
                         val series = items[page]
                         HongguoFeedVideoPage(
