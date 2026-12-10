@@ -80,6 +80,7 @@ import dev.margbug.mydouyin.ui.state.DouyinSubTab
 import dev.margbug.mydouyin.ui.theme.LocalCupertinoColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 private val SPEED_OPTIONS = listOf(0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f, 3.0f)
 
