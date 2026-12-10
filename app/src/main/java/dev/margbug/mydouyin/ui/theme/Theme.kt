@@ -91,7 +91,7 @@ private val CupertinoTypography = Typography(
 
 @Composable
 fun MyDouyinTheme(
-    themeMode: ThemeMode = ThemeMode.DARK,
+    themeMode: ThemeMode = ThemeMode.LIGHT,
     appMode: AppMode = AppMode.DOUYIN,
     content: @Composable () -> Unit
 ) {

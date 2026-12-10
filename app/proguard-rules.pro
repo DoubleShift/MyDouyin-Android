@@ -14,3 +14,14 @@
 }
 -keep class dev.margbug.mydouyin.data.model.** { *; }
 -keepclassmembers class dev.margbug.mydouyin.data.model.** { *; }
+
+# 精简体积：去掉日志输出与调试元数据
+-assumenosideeffects class android.util.Log {
+    public static boolean isLoggable(java.lang.String, int);
+    public static int v(...);
+    public static int d(...);
+    public static int i(...);
+    public static int w(...);
+    public static int e(...);
+}
+-dontwarn **

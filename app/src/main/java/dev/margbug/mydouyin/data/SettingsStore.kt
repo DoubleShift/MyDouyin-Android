@@ -12,7 +12,7 @@ enum class ThemeMode(val label: String) {
 }
 
 data class AppSettings(
-    val themeMode: ThemeMode = ThemeMode.DARK,
+    val themeMode: ThemeMode = ThemeMode.LIGHT,
     val defaultSpeed: Float = 1.0f,
     val danmakuEnabled: Boolean = true,
     val danmakuOpacity: Float = 0.90f,
@@ -31,8 +31,8 @@ class SettingsStore(context: Context) {
     val settings: StateFlow<AppSettings> = _settings.asStateFlow()
 
     private fun load(): AppSettings {
-        val themeOrd = prefs.getInt("theme_mode", ThemeMode.DARK.ordinal)
-        val theme = ThemeMode.entries.getOrElse(themeOrd) { ThemeMode.DARK }
+        val themeOrd = prefs.getInt("theme_mode", ThemeMode.LIGHT.ordinal)
+        val theme = ThemeMode.entries.getOrElse(themeOrd) { ThemeMode.LIGHT }
         return AppSettings(
             themeMode = theme,
             defaultSpeed = prefs.getFloat("default_speed", 1.0f),
